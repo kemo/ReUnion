@@ -138,6 +138,9 @@ CReunionConfig* CReunionConfig::createDefault()
 	cfg->m_bFixBuggedQuery = true;
 
 	cfg->m_HLTVExceptIP = 0;
+	cfg->m_GamerzKeyPrefix[0] = '\0';
+	cfg->m_GamerzIdPrefix = 9;
+	cfg->m_GamerzTrustedIP = 0;
 	cfg->m_bEnableQueryLimiter = true;
 	cfg->m_queriesBanLevel = 400;
 	cfg->m_floodBanTime = QUERY_FLOOD_DEFAULT_BANTIME;
@@ -280,6 +283,10 @@ bool CReunionConfig::parseCfgParam()
 		REU_CFG_PARSE_BOOL("FixBuggedQuery", m_bFixBuggedQuery)
 
 		REU_CFG_PARSE_IP("HLTVExcept_IP", m_HLTVExceptIP)
+		REU_CFG_PARSE_STR("GamerzKeyPrefix", m_GamerzKeyPrefix)
+		// 0 to 6 are the prefixes of the auth key kinds (AK_STEAM .. AK_MAX)
+		REU_CFG_PARSE_INT("GamerzIdPrefix", m_GamerzIdPrefix, int, AK_MAX + 1, 255)
+		REU_CFG_PARSE_IP("GamerzTrusted_IP", m_GamerzTrustedIP)
 		REU_CFG_PARSE_BOOL("EnableQueryLimiter", m_bEnableQueryLimiter)
 		REU_CFG_PARSE_INT("QueryFloodBanLevel", m_queriesBanLevel, int, 0, 8192)
 		REU_CFG_PARSE_INT("QueryFloodBanTime", m_floodBanTime, int, 0, 60);

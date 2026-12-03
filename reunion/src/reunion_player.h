@@ -10,6 +10,8 @@ public:
 	IGameClient* getClient() const;
 	void setStorageId(USERID_t* userid);
 	void setRawAuthData(auth_key_kind kk, void* data, size_t len);
+	void setGamerz(bool gamerz);
+	bool isGamerz() const;
 	void setConnectionTime(double time);
 	void setUnauthenticatedId(uint64 steamId);
 	void authenticated(int proto, client_id_kind idkind, client_auth_kind authkind, USERID_t* steamid);
@@ -52,6 +54,8 @@ private:
 
 	// Raw auth data. More unique then 4-byte id
 	auth_key_kind m_authKeyKind;
+	// a player of the GAMERZ.ba browser door: the id takes GamerzIdPrefix
+	bool m_gamerz;
 	unsigned char m_rawAuthData[MAX_AUTHKEY_LEN + 1];
 	size_t m_rawAuthDataLen;
 };

@@ -2,6 +2,11 @@
 
 ---
 
+## `0.2.0.34-gamerz.1` - 2026-12-03 (fork kemo/ReUnion)
+
+### Added
+- `GamerzKeyPrefix`, `GamerzIdPrefix`, `GamerzTrusted_IP`: the players of the GAMERZ.ba browser door get their own id prefix (`STEAM_9:Y:Z`). The rule needs a RevEmu2013 HDD serial key with the prefix and a connection from loopback or the trusted address.
+
 ## [`0.2.0.13`](https://github.com/rehlds/ReUnion/releases/tag/0.2.0.13) - 2024-06-30
 
 ### Added

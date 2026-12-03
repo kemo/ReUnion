@@ -12,6 +12,7 @@ void CReunionPlayer::clear() {
 	m_IdKind = CI_UNKNOWN;
 	m_AuthKind = CA_UNKNOWN;
 	m_authKeyKind = AK_OTHER;
+	m_gamerz = false;
 	m_idString[0] = 0;
 	m_Protocol = 0;
 	m_ConnectionTime = 0.0;
@@ -28,6 +29,14 @@ void CReunionPlayer::setRawAuthData(auth_key_kind kk, void* data, size_t len) {
 	m_rawAuthDataLen = min(len, sizeof(m_rawAuthData));
 	if (data && len)
 		memcpy(m_rawAuthData, data, m_rawAuthDataLen);
+}
+
+void CReunionPlayer::setGamerz(bool gamerz) {
+	m_gamerz = gamerz;
+}
+
+bool CReunionPlayer::isGamerz() const {
+	return m_gamerz;
 }
 
 void CReunionPlayer::setStorageId(USERID_t* userid) {
@@ -56,7 +65,10 @@ void CReunionPlayer::authenticated(int proto, client_id_kind idkind, client_auth
 
 	switch (m_IdKind) {
 	case CI_REAL_STEAM:
-		sprintf(m_idString, "STEAM_%u:%u:%u", akPrefixes ? m_authKeyKind : idGenOpts->prefix1, accId & 1, accId >> 1);
+		if (m_gamerz)
+			sprintf(m_idString, "STEAM_%u:%u:%u", g_ReunionConfig->getGamerzIdPrefix(), accId & 1, accId >> 1);
+		else
+			sprintf(m_idString, "STEAM_%u:%u:%u", akPrefixes ? m_authKeyKind : idGenOpts->prefix1, accId & 1, accId >> 1);
 		break;
 
 	case CI_REAL_VALVE:

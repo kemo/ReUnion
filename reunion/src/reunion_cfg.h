@@ -47,6 +47,11 @@ private:
 	bool m_bFixBuggedQuery;
 
 	uint32 m_HLTVExceptIP;
+
+	// GAMERZ.ba: the id prefix of the browser door's players (see Reunion_IsGamerzClient)
+	char m_GamerzKeyPrefix[16];
+	int m_GamerzIdPrefix;
+	uint32 m_GamerzTrustedIP;
 	bool m_bEnableQueryLimiter;
 	int m_queriesBanLevel;
 	int m_floodBanTime;
@@ -103,6 +108,18 @@ public:
 
 	uint32 getHLTVExceptIP() const {
 		return m_HLTVExceptIP;
+	}
+
+	const char* getGamerzKeyPrefix() const {
+		return m_GamerzKeyPrefix;
+	}
+
+	int getGamerzIdPrefix() const {
+		return m_GamerzIdPrefix;
+	}
+
+	uint32 getGamerzTrustedIP() const {
+		return m_GamerzTrustedIP;
 	}
 
 	bool getEnableGenPrefix2() const {

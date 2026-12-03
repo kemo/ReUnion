@@ -94,6 +94,23 @@ uint64_t SteamByIp(uint32_t ip)
 	return CSteamID(accId, k_unSteamUserDesktopInstance, k_EUniversePublic, k_EAccountTypeIndividual).ConvertToUint64();
 }
 
+// GAMERZ.ba: a player of the browser door. Its relay runs on this machine, so the connection comes from loopback or
+// from GamerzTrusted_IP; a key with the prefix from anywhere else keeps the prefix of its key kind. The connect needs
+// the answer to a challenge, so a forged source address cannot finish it.
+static bool Reunion_IsGamerzClient(const authdata_t* authdata, client_auth_kind authkind)
+{
+	const char* prefix = g_ReunionConfig->getGamerzKeyPrefix();
+	size_t prefixLen = strlen(prefix);
+	if (!prefixLen || authkind != CA_REVEMU_2013 || authdata->authKeyKind != AK_HDDSN)
+		return false;
+	if (authdata->authKeyLen <= prefixLen || memcmp(authdata->authKey, prefix, prefixLen) != 0)
+		return false;
+
+	uint32_t ip = authdata->ipaddr;
+	bool loopback = (ntohl(ip) >> 24) == 127;
+	return loopback || (g_ReunionConfig->getGamerzTrustedIP() && ip == g_ReunionConfig->getGamerzTrustedIP());
+}
+
 bool Reunion_FinishClientAuth(CReunionPlayer* reunionPlr, USERID_t* userid, client_auth_context_t* ctx)
 {
 	client_auth_kind authkind;
@@ -144,6 +161,7 @@ bool Reunion_FinishClientAuth(CReunionPlayer* reunionPlr, USERID_t* userid, clie
 		}
 
 		reunionPlr->setRawAuthData(authdata.authKeyKind, authdata.authKey, authdata.authKeyLen);
+		reunionPlr->setGamerz(authkind == CA_REVEMU_2013 && Reunion_IsGamerzClient(&authdata, authkind));
 
 		userid->idtype      = authdata.idtype;
 		userid->m_SteamID   = CSteamID(authdata.steamId, k_unSteamUserDesktopInstance, k_EUniversePublic, k_EAccountTypeGameServer).ConvertToUint64();
@@ -159,6 +177,7 @@ bool Reunion_FinishClientAuth(CReunionPlayer* reunionPlr, USERID_t* userid, clie
 	} else {
 		authkind = CA_STEAM;
 		reunionPlr->setRawAuthData(AK_STEAM, nullptr, 0);
+		reunionPlr->setGamerz(false);
 	}
 
 	// check for pending id

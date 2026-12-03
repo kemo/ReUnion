@@ -29,3 +29,4 @@
 publish
 **/appversion.h
 **/reunion/dist/Readme.txt
+.out/
