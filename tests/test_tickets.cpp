@@ -36,3 +36,28 @@ TEST(oldrevemu_reads_only_its_10_bytes)
 	longer.push_back(0);
 	CHECK_EQ(kindOf(longer), std::string("rejected: Sorry, no-steam p48 clients are not allowed on this server"));
 }
+
+TEST(steam_ticket_offset_cannot_wrap)
+{
+	fake::reset(fake::liveConfig());
+	fake::ConnectArgs a;
+	a.steamValid = true;
+	a.steamId = CSteamID(22202, k_EUniversePublic, k_EAccountTypeIndividual).ConvertToUint64();
+
+	a.ticket = tickets::steam();
+	CHECK_EQ(Reunion_GetAuthorizerName(fake::connect(a).authKind), std::string("Steam"));
+	fake::disconnect(0);
+
+	// offset 0xFFFFFFF0: "offset + 16" was 0, and the check read 12 bytes before the ticket
+	a.ticket[0] = 0xF0;
+	a.ticket[1] = a.ticket[2] = a.ticket[3] = 0xFF;
+	CHECK(!fake::connect(a).accepted);
+
+	// the largest offset that fits: the 8 bytes at 4 + offset end 4 bytes before the end
+	a.ticket = tickets::bytes(20, 0);
+	a.ticket[0] = 4;
+	CHECK_EQ(Reunion_GetAuthorizerName(fake::connect(a).authKind), std::string("Steam"));
+	fake::disconnect(0);
+	a.ticket[0] = 5;
+	CHECK(!fake::connect(a).accepted);
+}

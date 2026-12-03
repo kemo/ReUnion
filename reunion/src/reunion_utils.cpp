@@ -125,12 +125,15 @@ bool IsValidSteamTicket(const uint8 *pvSteam2Key, size_t ucbSteam2Key) {
 		return false;
 	}
 
-	const size_t TicketOff = *(size_t *)pvSteam2Key;
-	if (TicketOff < 0 || (TicketOff + 16) > ucbSteam2Key) {
+	// a 32-bit offset; "offset + 16" wrapped for offsets near 2^32 and the read went before the ticket
+	uint32_t ticketOff;
+	memcpy(&ticketOff, pvSteam2Key, sizeof ticketOff);
+	if (ticketOff > ucbSteam2Key - 16) {
 		return false;
 	}
 
-	const int* cc = (int *)(pvSteam2Key + 4 + TicketOff);
+	int32_t cc[2];
+	memcpy(cc, pvSteam2Key + 4 + ticketOff, sizeof cc);
 	return cc[0] >= 0 && cc[1] >= 0;
 }
 
