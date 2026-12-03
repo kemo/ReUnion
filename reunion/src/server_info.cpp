@@ -23,7 +23,9 @@ CServerInfo::CServerInfo()
 	m_appId = 0;
 	memset(m_appVersion, 0, sizeof(m_appVersion));
 	memset(m_gameDir, 0, sizeof(m_gameDir));
-	m_multipacketId = rand() | (rand() << 16);
+	// unsigned: a signed shift of rand() overflows
+	uint32_t low = (uint32_t)rand();
+	m_multipacketId = low | ((uint32_t)rand() << 16);
 
 	// Query emulator
 	m_respSource.updateInterval		= QUERY_UPDATE_INTERVAL;
