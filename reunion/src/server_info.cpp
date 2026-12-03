@@ -275,7 +275,13 @@ void CServerInfo::sendRulesList(const netadr_t& to)
 	sendResponse(to, m_respRules);
 }
 
-#define equal(x, s) !memcmp(x, s, sizeof s - 1)
+// A connectionless packet with this command word after the 4-byte header. Checks the length first:
+// the old macro compared sizeof(pointer) - 1 bytes, read past short packets and matched only "con", "get"...
+static bool isCommand(const uint8* data, unsigned int len, const char* word)
+{
+	size_t n = strlen(word);
+	return len >= 4 + n && !memcmp(data + 4, word, n);
+}
 
 bool CServerInfo::handleQueryGlobal(IRehldsHook_PreprocessPacket* chain, CSizeBuf& szbuf, const netadr_t& from)
 {
@@ -312,10 +318,10 @@ bool CServerInfo::handleQueryGlobal(IRehldsHook_PreprocessPacket* chain, CSizeBu
 		/* GoldSource style requests */
 		case 'c': // connect/challenge
 		{
-			if (equal(szbuf.GetData() + 4, CONNECT) && szbuf.GetCurSize() > 64) {
+			if (isCommand(szbuf.GetData(), szbuf.GetCurSize(), CONNECT) && szbuf.GetCurSize() > 64) {
 				break;
 			}
-			if (equal(szbuf.GetData() + 4, CHALLENGE)) {
+			if (isCommand(szbuf.GetData(), szbuf.GetCurSize(), CHALLENGE)) {
 				break;
 			}
 			return false;
@@ -323,7 +329,7 @@ bool CServerInfo::handleQueryGlobal(IRehldsHook_PreprocessPacket* chain, CSizeBu
 
 		case 'g': // getchallenge
 		{
-			if (equal(szbuf.GetData() + 4, GETCHALLENGE)) {
+			if (isCommand(szbuf.GetData(), szbuf.GetCurSize(), GETCHALLENGE)) {
 				break;
 			}
 			return false;
@@ -428,7 +434,7 @@ bool CServerInfo::handleQuery(IRehldsHook_PreprocessPacket* chain, uint8* data, 
 		// old 'add to favorites' query
 		case 'd': // details
 		{
-			if (!equal(data + 4, DETAILS))
+			if (!isCommand(data, len, DETAILS))
 				break;
 
 			server_answer_type sat = g_ReunionConfig->getServerAnswerType();
@@ -442,7 +448,7 @@ bool CServerInfo::handleQuery(IRehldsHook_PreprocessPacket* chain, uint8* data, 
 
 		case 'p':
 		{
-			if (!equal(data + 4, PLAYERS))
+			if (!isCommand(data, len, PLAYERS))
 				break;
 
 			server_answer_type sat = g_ReunionConfig->getServerAnswerType();
@@ -460,10 +466,10 @@ bool CServerInfo::handleQuery(IRehldsHook_PreprocessPacket* chain, uint8* data, 
 
 		case 'c': // connect/challenge
 		{
-			if (equal(data + 4, CONNECT) && len < 64) {
+			if (isCommand(data, len, CONNECT) && len < 64) {
 				return false;
 			}
-			if (equal(data + 4, CHALLENGE) && !m_queryLimiter.allowQuery(from, true)) {
+			if (isCommand(data, len, CHALLENGE) && !m_queryLimiter.allowQuery(from, true)) {
 				return false;
 			}
 			break;
@@ -471,7 +477,7 @@ bool CServerInfo::handleQuery(IRehldsHook_PreprocessPacket* chain, uint8* data, 
 
 		case 'g': // getchallenge
 		{
-			if (equal(data + 4, GETCHALLENGE) && !m_queryLimiter.allowQuery(from, true)) {
+			if (isCommand(data, len, GETCHALLENGE) && !m_queryLimiter.allowQuery(from, true)) {
 				return false;
 			}
 			break;

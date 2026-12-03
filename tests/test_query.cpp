@@ -274,3 +274,20 @@ TEST(console_ban_commands)
 	fake::packet(REQ_INFO, fake::adr("203.0.113.9"));
 	CHECK_EQ(fake::sent.size(), (size_t)1);
 }
+
+TEST(short_command_packets_are_read_within_their_length)
+{
+	server("ServerInfoAnswerType = 1\n");
+	bool passed;
+	// 5 to 7 bytes: the old compare read past the end of these packets
+	for (const char* c : { "c", "co", "con", "d", "de", "p", "g", "ge" }) {
+		fake::packet(pkt("\xFF\xFF\xFF\xFF", 4) + c, CLIENT, &passed);
+		CHECK(passed);
+	}
+	// only the full command word matches: "con" was "connect", "det" was "details"
+	fake::packet(pkt("\xFF\xFF\xFF\xFF" "conXYZ\n", 11), CLIENT, &passed);
+	CHECK(passed);
+	fake::packet(pkt("\xFF\xFF\xFF\xFF" "detXYZ\n", 11), CLIENT, &passed);
+	CHECK(passed);
+	CHECK_EQ(takeSent(), std::string());
+}
