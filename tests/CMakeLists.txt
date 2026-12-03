@@ -1,0 +1,59 @@
+# Unit tests. They link the plugin sources with a fake engine (fake_engine.cpp) instead of ReHLDS.
+# Run them with ./test-linux.sh.
+cmake_minimum_required(VERSION 3.10)
+project(reunion_tests CXX)
+
+option(SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
+set(SRC "${ROOT}/reunion/src")
+
+set(PLUGIN_SRCS
+	${SRC}/client_auth.cpp ${SRC}/dllapi.cpp ${SRC}/engine_api.cpp ${SRC}/h_export.cpp ${SRC}/meta_api.cpp
+	${SRC}/murmur3.cpp ${SRC}/query_banlist.cpp ${SRC}/query_bugfix.cpp ${SRC}/query_limiter.cpp
+	${SRC}/reunion_api.cpp ${SRC}/reunion_authorizers.cpp ${SRC}/reunion_cfg.cpp ${SRC}/reunion_player.cpp
+	${SRC}/reunion_rehlds_api.cpp ${SRC}/reunion_utils.cpp ${SRC}/Rijndael.cpp ${SRC}/RijndaelChanged.cpp
+	${SRC}/sdk_util.cpp ${SRC}/server_info.cpp ${SRC}/sha2.cpp ${SRC}/Sizebuf.cpp
+)
+
+list(APPEND PLUGIN_SRCS ${SRC}/public_amalgamation.cpp)
+set(ARCH_FLAGS -msse3)
+
+add_custom_target(appversion COMMAND "${ROOT}/reunion/version/appversion.sh" "${ROOT}")
+
+add_library(plugin STATIC ${PLUGIN_SRCS})
+add_dependencies(plugin appversion)
+
+target_include_directories(plugin PUBLIC
+	${ROOT}/reunion ${SRC} ${ROOT}/reunion/version
+	${ROOT}/dep/rehlsdk/common ${ROOT}/dep/rehlsdk/dlls ${ROOT}/dep/rehlsdk/engine
+	${ROOT}/dep/rehlsdk/pm_shared ${ROOT}/dep/rehlsdk/public ${ROOT}/dep/metamod
+	${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+# The defines and code generation flags of reunion/CMakeLists.txt
+target_compile_definitions(plugin PUBLIC
+	linux LINUX _LINUX __linux__ NDEBUG _GLIBCXX_USE_CXX11_ABI=0
+	_stricmp=strcasecmp _strnicmp=strncasecmp _snprintf=snprintf
+)
+target_compile_options(plugin PUBLIC
+	${ARCH_FLAGS} -U_FORTIFY_SOURCE -fno-exceptions -fno-builtin -fno-rtti -fno-sized-deallocation
+	-Wno-unknown-pragmas -Wno-write-strings -Wno-strict-aliasing
+)
+
+# -fsanitize-recover with ASAN_OPTIONS=halt_on_error=0 (test-linux.sh): a report does not stop the run.
+if (SANITIZE)
+	target_compile_options(plugin PUBLIC -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize=alignment -fsanitize-recover=address)
+	target_link_options(plugin PUBLIC -fsanitize=address,undefined)
+else()
+	target_compile_options(plugin PUBLIC -O3 -g -fno-stack-protector)
+endif()
+
+add_library(fake STATIC fake_engine.cpp tickets.cpp)
+target_link_libraries(fake PUBLIC plugin dl)
+
+add_executable(reunion_tests test_main.cpp test_ids.cpp test_gamerz.cpp test_query.cpp test_config.cpp)
+target_link_libraries(reunion_tests fake)
