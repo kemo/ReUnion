@@ -51,8 +51,8 @@ static uint32_t revHash(const char* str, int n = -1)
 size_t Reunion_AuthKeyMaxLen(authdata_t* authdata)
 {
 	// deprecated auth version reunion2015/reunion2018 has a truncated ticket buffer
-	const uint32_t MAX_RAWAUTHDATA_2015_TRUNCATED = 16;
-	const uint32_t MAX_RAWAUTHDATA_2018_TRUNCATED = 31;
+	const size_t MAX_RAWAUTHDATA_2015_TRUNCATED = 16;
+	const size_t MAX_RAWAUTHDATA_2018_TRUNCATED = 31;
 
 	switch (g_ReunionConfig->getAuthVersion())
 	{

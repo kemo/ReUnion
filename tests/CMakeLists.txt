@@ -19,8 +19,16 @@ set(PLUGIN_SRCS
 	${SRC}/sdk_util.cpp ${SRC}/server_info.cpp ${SRC}/sha2.cpp ${SRC}/Sizebuf.cpp
 )
 
-list(APPEND PLUGIN_SRCS ${SRC}/public_amalgamation.cpp)
-set(ARCH_FLAGS -msse3)
+if (CMAKE_SYSTEM_PROCESSOR MATCHES "86|amd64|AMD64")
+	list(APPEND PLUGIN_SRCS ${SRC}/public_amalgamation.cpp)
+	set(ARCH_FLAGS -msse3)
+else()
+	# The SDK headers include x86 intrinsics headers; nothing in the plugin uses them.
+	# char is signed on x86: revHash and the ids depend on it.
+	list(APPEND PLUGIN_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/nonx86/sys_stubs.cpp)
+	set(ARCH_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/nonx86)
+	set(ARCH_FLAGS -fsigned-char)
+endif()
 
 add_custom_target(appversion COMMAND "${ROOT}/reunion/version/appversion.sh" "${ROOT}")
 
@@ -28,6 +36,7 @@ add_library(plugin STATIC ${PLUGIN_SRCS})
 add_dependencies(plugin appversion)
 
 target_include_directories(plugin PUBLIC
+	${ARCH_INCLUDES}
 	${ROOT}/reunion ${SRC} ${ROOT}/reunion/version
 	${ROOT}/dep/rehlsdk/common ${ROOT}/dep/rehlsdk/dlls ${ROOT}/dep/rehlsdk/engine
 	${ROOT}/dep/rehlsdk/pm_shared ${ROOT}/dep/rehlsdk/public ${ROOT}/dep/metamod

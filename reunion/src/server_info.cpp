@@ -192,7 +192,7 @@ void CServerInfo::sendResponse(const netadr_t& adr, response_t& response)
 		return g_RehldsFuncs->NET_SendPacket(response.cache.GetCurSize(), response.cache.GetData(), adr);
 
 	uint8_t buf[STEAM_MAX_PACKET_SIZE];
-	size_t fragSize = STEAM_MAX_PACKET_SIZE - sizeof(long) - sizeof(long) - sizeof(byte);
+	size_t fragSize = STEAM_MAX_PACKET_SIZE - sizeof(int32) - sizeof(int32) - sizeof(byte);	// header, id, number
 	size_t fragCount = (response.cache.GetCurSize() + fragSize - 1) / fragSize;
 	size_t offset = 0;
 

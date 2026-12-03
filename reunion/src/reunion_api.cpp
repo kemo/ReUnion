@@ -161,7 +161,7 @@ const char *CReunionApiImpl::GetClientAuthdataString(int index, char *data, int 
 	case CA_STEAMCLIENT_2009:
 	case CA_REVEMU_2013:
 	case CA_SXEI:
-		snprintf(data, maxlen, "%.*s", rawlen, raw);
+		snprintf(data, maxlen, "%.*s", (int)rawlen, raw);
 		break;
 
 	default:

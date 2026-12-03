@@ -66,27 +66,27 @@ void CReunionPlayer::authenticated(int proto, client_id_kind idkind, client_auth
 	switch (m_IdKind) {
 	case CI_REAL_STEAM:
 		if (m_gamerz)
-			sprintf(m_idString, "STEAM_%u:%u:%u", g_ReunionConfig->getGamerzIdPrefix(), accId & 1, accId >> 1);
+			sprintf(m_idString, "STEAM_%u:%u:%u", (unsigned)g_ReunionConfig->getGamerzIdPrefix(), accId & 1, accId >> 1);
 		else
-			sprintf(m_idString, "STEAM_%u:%u:%u", akPrefixes ? m_authKeyKind : idGenOpts->prefix1, accId & 1, accId >> 1);
+			sprintf(m_idString, "STEAM_%u:%u:%u", akPrefixes ? (unsigned)m_authKeyKind : (unsigned)idGenOpts->prefix1, accId & 1, accId >> 1);
 		break;
 
 	case CI_REAL_VALVE:
-		sprintf(m_idString, "VALVE_%u:%u:%u", akPrefixes ? m_authKeyKind : idGenOpts->prefix1, accId & 1, accId >> 1);
+		sprintf(m_idString, "VALVE_%u:%u:%u", akPrefixes ? (unsigned)m_authKeyKind : (unsigned)idGenOpts->prefix1, accId & 1, accId >> 1);
 		break;
 
 	case CI_STEAM_BY_IP:
 		if (akPrefixes)
-			sprintf(m_idString, "STEAM_%u:%u:%u", AK_MAX, accId & 1, accId >> 1);
+			sprintf(m_idString, "STEAM_%u:%u:%u", (unsigned)AK_MAX, accId & 1, accId >> 1);
 		else
-			sprintf(m_idString, "STEAM_%u:%u:%u", idByIpGenOpts->prefix1, idByIpGenOpts->prefix2, accId >> 1);
+			sprintf(m_idString, "STEAM_%u:%u:%u", (unsigned)idByIpGenOpts->prefix1, (unsigned)idByIpGenOpts->prefix2, accId >> 1);
 		break;
 
 	case CI_VALVE_BY_IP:
 		if (akPrefixes)
-			sprintf(m_idString, "VALVE_%u:%u:%u", AK_MAX, accId & 1, accId >> 1);
+			sprintf(m_idString, "VALVE_%u:%u:%u", (unsigned)AK_MAX, accId & 1, accId >> 1);
 		else
-			sprintf(m_idString, "VALVE_%u:%u:%u", idByIpGenOpts->prefix1, idByIpGenOpts->prefix2, accId >> 1);
+			sprintf(m_idString, "VALVE_%u:%u:%u", (unsigned)idByIpGenOpts->prefix1, (unsigned)idByIpGenOpts->prefix2, accId >> 1);
 		break;
 
 	case CI_HLTV:
