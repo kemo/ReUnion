@@ -9,7 +9,7 @@ if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
 	docker build --platform linux/386 -t "$IMAGE" -f tools/dev.Dockerfile tools
 fi
 docker run --rm --platform linux/386 -e REUNION_TEST_DUMP \
-  -e ASAN_OPTIONS=halt_on_error=0:detect_leaks=0 -e ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer -e UBSAN_OPTIONS=print_stacktrace=1 \
+  -e ASAN_OPTIONS=detect_leaks=0 -e ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer -e UBSAN_OPTIONS=print_stacktrace=1 \
   -v "$PWD":/src -w /src "$IMAGE" sh -c '
   set -e
   git config --global --add safe.directory /src

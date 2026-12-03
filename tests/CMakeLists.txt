@@ -44,9 +44,10 @@ target_compile_options(plugin PUBLIC
 	-Wno-unknown-pragmas -Wno-write-strings -Wno-strict-aliasing
 )
 
-# -fsanitize-recover with ASAN_OPTIONS=halt_on_error=0 (test-linux.sh): a report does not stop the run.
+# Any sanitizer report stops the run. No alignment check: the plugin reads packet structs through casts,
+# and x86 allows unaligned loads.
 if (SANITIZE)
-	target_compile_options(plugin PUBLIC -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize=alignment -fsanitize-recover=address)
+	target_compile_options(plugin PUBLIC -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize=alignment -fno-sanitize-recover=all)
 	target_link_options(plugin PUBLIC -fsanitize=address,undefined)
 else()
 	target_compile_options(plugin PUBLIC -O3 -g -fno-stack-protector)
