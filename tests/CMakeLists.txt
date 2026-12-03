@@ -56,5 +56,5 @@ endif()
 add_library(fake STATIC fake_engine.cpp tickets.cpp)
 target_link_libraries(fake PUBLIC plugin dl)
 
-add_executable(reunion_tests test_main.cpp test_ids.cpp test_gamerz.cpp test_query.cpp test_config.cpp test_tickets.cpp)
+add_executable(reunion_tests test_main.cpp test_ids.cpp test_gamerz.cpp test_query.cpp test_config.cpp test_tickets.cpp test_logging.cpp)
 target_link_libraries(reunion_tests fake)
