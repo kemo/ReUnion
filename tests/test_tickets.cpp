@@ -1,0 +1,38 @@
+// Edge cases of the ticket parsers: lengths, markers and offsets. The ASan build checks the bounds.
+#include "fake_engine.h"
+#include "test.h"
+#include "tickets.h"
+
+namespace {
+
+std::string kindOf(const tickets::bytes& ticket)
+{
+	fake::ConnectArgs a;
+	a.ticket = ticket;
+	fake::ConnectResult r = fake::connect(a);
+	if (!r.accepted)
+		return "rejected: " + r.reject;
+	fake::disconnect(0);
+	return Reunion_GetAuthorizerName(r.authKind);
+}
+
+} // namespace
+
+TEST(oldrevemu_reads_only_its_10_bytes)
+{
+	fake::reset(fake::liveConfig());
+	tickets::bytes t = tickets::oldRevEmu(0x12345678);
+	CHECK_EQ(kindOf(t), std::string("OldRevemu"));
+
+	tickets::bytes badTail = t;
+	badTail[9] = 1;
+	CHECK_EQ(kindOf(badTail), std::string("rejected: Sorry, no-steam p48 clients are not allowed on this server"));
+
+	tickets::bytes badMarker = t;
+	badMarker[1] = 0xFE;
+	CHECK_EQ(kindOf(badMarker), std::string("rejected: Sorry, no-steam p48 clients are not allowed on this server"));
+
+	tickets::bytes longer = t;
+	longer.push_back(0);
+	CHECK_EQ(kindOf(longer), std::string("rejected: Sorry, no-steam p48 clients are not allowed on this server"));
+}
