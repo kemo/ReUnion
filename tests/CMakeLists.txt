@@ -22,7 +22,10 @@ set(PLUGIN_SRCS
 
 if (CMAKE_SYSTEM_PROCESSOR MATCHES "86|amd64|AMD64")
 	list(APPEND PLUGIN_SRCS ${SRC}/public_amalgamation.cpp)
-	set(ARCH_FLAGS -msse3)
+	# no PIC, like the plugin (reunion/CMakeLists.txt): the benchmark counts the same code
+	set(ARCH_FLAGS -msse3 -fno-pie)
+	set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
+	add_link_options(-no-pie)
 else()
 	# The SDK headers include x86 intrinsics headers; nothing in the plugin uses them.
 	# char is signed on x86: revHash and the ids depend on it.
