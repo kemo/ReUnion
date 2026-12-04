@@ -141,6 +141,15 @@ Select the preferred C/C++ Compiler installation
 </ul>
 </details>
 
+### Fork kemo/ReUnion: tests, fuzzing and benchmark
+Each script runs in Docker with the image of `tools/dev.Dockerfile` (Debian trixie):
+- `./build-linux.sh` builds `.out/reunion_mm_i386.so` (i386) and checks its libstdc++ symbol versions.
+- `./test-linux.sh [filter]` runs the unit tests on i386, with ASan/UBSan and with the `-O3` flags of the plugin. The golden tables in `tests/golden_*.inc` fix the ids and the query answers: a change of an id must fail them.
+- `./fuzz-linux.sh [seconds] [targets]` runs the libFuzzer targets of `tests/fuzz/`.
+- `./bench-linux.sh [mixes]` counts the instructions of the plugin hooks per packet with callgrind.
+
+See [docs/audit-2026-12.md](docs/audit-2026-12.md).
+
 ### Credits
 * [@Crock](https://github.com/theCrock), [@Lev](https://github.com/LevShisterov), and other people such as [@PRoSToTeM@](https://github.com/WPMGPRoSToTeMa) who participated or helped with the development of [DProto](https://cs.rin.ru/forum/viewtopic.php?f=29&t=55986)
 * [@Asmodai](https://github.com/theAsmodai) for contributions as Reunion project former maintainer

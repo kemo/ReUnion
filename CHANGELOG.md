@@ -2,6 +2,30 @@
 
 ---
 
+## `0.2.0.34-gamerz.2` - 2026-12-04 (fork kemo/ReUnion)
+
+Audit of the fork: [docs/audit-2026-12.md](docs/audit-2026-12.md). The ids do not change.
+
+### Security
+- The log line went to the engine as a printf format: with `LoggingMode` 2 or 3 a player name with `%n` wrote server memory.
+- A query flood with the forged address of a player banned the player for `QueryFloodBanTime`. The limiter no longer bans loopback or the address of a connected player.
+- The ban list was scanned for every packet; a flood with forged sources could make each game packet about 190 times slower (5 000 bans). The list is now a map.
+- Flood bans write at most 8 log lines per 3 seconds, then a count.
+- The RevEmu, Old RevEmu and SteamEmu log lines mask the auth key (it is the login of the player).
+- Bounds: the Old RevEmu ticket (2 bytes past the end), short query commands, the Steam ticket offset (wrap), API indexes and sizes.
+- Config: no crash with another section before `[QueryLimiterExceptIP]`, no endless loop on a long line of zeros, no crash on a NULL plugin path; an empty IP option means no address.
+
+### Changed
+- `reu_bans` lists the bans sorted by address; one `reu_unban` lifts a ban set twice.
+- `GetAuthKeyKind` of the API gives the real key kind (it always gave `REU_AK_UNKNOWN`).
+- A malformed command such as `conXYZ` now goes to the engine.
+
+### Added
+- Unit tests with golden id and query tables (`./test-linux.sh`), fuzz targets (`./fuzz-linux.sh`), a packet benchmark (`./bench-linux.sh`) and a CI workflow without secrets.
+
+### Removed
+- Code that nothing called (a second Rijndael, MurmurHash3 128, the bit stream code of CSizeBuf). The build is clean with `-Wall -Wextra`.
+
 ## `0.2.0.34-gamerz.1` - 2026-12-03 (fork kemo/ReUnion)
 
 ### Added

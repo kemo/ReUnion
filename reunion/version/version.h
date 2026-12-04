@@ -21,4 +21,4 @@
 #define VERSION_MAJOR		0
 #define VERSION_MINOR		2
 #define VERSION_MAINTENANCE	0
-#define VERSION_SUFFIX		"-gamerz.1"
+#define VERSION_SUFFIX		"-gamerz.2"
