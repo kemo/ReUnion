@@ -12,6 +12,7 @@ public:
 	bool removeBan(uint32_t ip);
 	bool isBanned(uint32_t ip) const { return !m_bans.empty() && m_bans.find(ip) != m_bans.end(); }	// every packet
 	void removeExpired(uint32_t realtime);
+	void flushLog(double realtime);
 	void print();
 
 private:
@@ -24,4 +25,11 @@ private:
 	void add(uint32_t ip, uint32_t time, int pps);
 
 	std::unordered_map<uint32_t, ban_t> m_bans;
+
+	// A flood with forged sources can ban 64 addresses each check. Each ban line is critical (written in
+	// LoggingMode 0 too), so log a few per QUERY_FLOOD_LOG_INTERVAL and then a count.
+	enum { MAX_FLOOD_BAN_LINES = 8 };
+	double m_logStart = 0.0;
+	unsigned m_banLines = 0;
+	unsigned m_bansNotLogged = 0;
 };

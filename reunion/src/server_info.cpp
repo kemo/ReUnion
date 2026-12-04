@@ -523,6 +523,7 @@ void CServerInfo::startFrame()
 		m_lastRatesCheck = realtime;
 		m_queryBanList.removeExpired(realtime);
 		m_queryLimiter.checkRates(realtime, delta, m_queryBanList);
+		m_queryBanList.flushLog(realtime);
 	}
 }
 

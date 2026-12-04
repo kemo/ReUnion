@@ -19,8 +19,28 @@ void CQueryBanlist::add(uint32_t ip, uint32_t time, int pps)
 void CQueryBanlist::addBan(uint32_t ip, uint32_t time, int pps)
 {
 	add(ip, time, pps);
+
+	if (m_banLines >= MAX_FLOOD_BAN_LINES) {
+		m_bansNotLogged++;
+		return;
+	}
+
+	m_banLines++;
 	const char* ipstr = util_adr_to_string(ip);
 	LCPrintf(true, "ip %s banned for %i minutes for query flooding (PPS: %i)\n", ipstr, time, pps);
+}
+
+void CQueryBanlist::flushLog(double realtime)
+{
+	if (realtime - m_logStart < QUERY_FLOOD_LOG_INTERVAL)
+		return;
+
+	if (m_bansNotLogged)
+		LCPrintf(true, "%u more ips banned for query flooding\n", m_bansNotLogged);
+
+	m_logStart = realtime;
+	m_banLines = 0;
+	m_bansNotLogged = 0;
 }
 
 void CQueryBanlist::addBan(uint32_t ip, uint32_t time)

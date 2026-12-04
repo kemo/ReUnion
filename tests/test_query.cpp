@@ -402,3 +402,28 @@ TEST(flood_log_after_a_long_uptime)
 	// 40 checks of 0.26 s = 10.4 s: one line each 3 s
 	CHECK_EQ(lines, 4);
 }
+
+TEST(flood_ban_lines_are_limited)
+{
+	server();
+	char ip[32];
+	for (int i = 0; i < 64; i++) {
+		snprintf(ip, sizeof ip, "203.0.113.%d", i + 1);
+		for (int q = 0; q < 110; q++)
+			fake::packet(REQ_INFO, fake::adr(ip));
+	}
+	fake::frame(0.26);
+
+	int banLines = 0, countLines = 0;
+	for (auto& l : fake::console) {
+		banLines += l.find("for query flooding (PPS:") != std::string::npos;
+		countLines += l == "[REUNION]: 56 more ips banned for query flooding\n";
+	}
+	CHECK_EQ(banLines, 8);
+	CHECK_EQ(countLines, 1);
+
+	// all 64 are banned
+	bool passed = true;
+	fake::packet(pkt("\x01\x00\x00\x00\x02\x00\x00\x00game", 12), fake::adr("203.0.113.64"), &passed);
+	CHECK(!passed);
+}
