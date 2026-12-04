@@ -233,6 +233,12 @@ typename T::hookfunc_t hookOf(T* registry)
 
 void writeConfig(const std::string& text)
 {
+	// the fuzzers reset the server for each input; most inputs keep the config
+	static std::string written;
+	if (text == written)
+		return;
+	written = text;
+
 	std::string path = g_pluginPath.substr(0, g_pluginPath.rfind('/') + 1) + REUNION_CFG_FILE;
 	FILE* f = fopen(path.c_str(), "w");
 	fwrite(text.data(), 1, text.size(), f);
@@ -560,7 +566,8 @@ bool packet(const void* data, size_t len, const netadr_t& from, bool* passed)
 		[&handedOn](uint8*, unsigned int, const netadr_t&) { handedOn = true; return true; });
 
 	uint8_t* buf = new uint8_t[len ? len : 1];
-	memcpy(buf, data, len);
+	if (len)
+		memcpy(buf, data, len);
 	bool r = hookOf(g_hookchains.PreprocessPacket())(&chain, buf, (unsigned int)len, from);
 	delete[] buf;
 

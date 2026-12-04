@@ -1,9 +1,10 @@
-# Unit tests. They link the plugin sources with a fake engine (fake_engine.cpp) instead of ReHLDS.
-# Run them with ./test-linux.sh.
+# Unit tests and fuzz targets. They link the plugin sources with a fake engine (fake_engine.cpp) instead
+# of ReHLDS. Run them with ./test-linux.sh and ./fuzz-linux.sh.
 cmake_minimum_required(VERSION 3.10)
 project(reunion_tests CXX)
 
 option(SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(FUZZ "Build the libFuzzer targets with the sanitizers (needs clang)" OFF)
 
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -55,7 +56,7 @@ target_compile_options(plugin PUBLIC
 
 # Any sanitizer report stops the run. No alignment check: the plugin reads packet structs through casts,
 # and x86 allows unaligned loads.
-if (SANITIZE)
+if (SANITIZE OR FUZZ)
 	target_compile_options(plugin PUBLIC -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize=alignment -fno-sanitize-recover=all)
 	target_link_options(plugin PUBLIC -fsanitize=address,undefined)
 else()
@@ -65,5 +66,25 @@ endif()
 add_library(fake STATIC fake_engine.cpp tickets.cpp)
 target_link_libraries(fake PUBLIC plugin dl)
 
-add_executable(reunion_tests test_main.cpp test_ids.cpp test_gamerz.cpp test_query.cpp test_config.cpp test_tickets.cpp test_logging.cpp)
-target_link_libraries(reunion_tests fake)
+set(FUZZ_TARGETS fuzz_connect fuzz_query fuzz_config)
+
+if (FUZZ)
+	target_compile_options(plugin PUBLIC -fsanitize=fuzzer-no-link)
+	foreach(target ${FUZZ_TARGETS})
+		add_executable(${target} fuzz/${target}.cpp)
+		target_link_libraries(${target} fake)
+		target_link_options(${target} PRIVATE -fsanitize=fuzzer)
+	endforeach()
+else()
+	add_executable(reunion_tests test_main.cpp test_ids.cpp test_gamerz.cpp test_query.cpp test_config.cpp
+		test_tickets.cpp test_logging.cpp)
+	target_link_libraries(reunion_tests fake)
+
+	# replay_<target> FILE...: runs a fuzz input without libFuzzer, for example a crash on i386
+	foreach(target ${FUZZ_TARGETS})
+		add_executable(replay_${target} fuzz/${target}.cpp fuzz/replay_main.cpp)
+		target_link_libraries(replay_${target} fake)
+	endforeach()
+	add_executable(fuzz_seeds fuzz/fuzz_seeds.cpp)
+	target_link_libraries(fuzz_seeds fake)
+endif()
