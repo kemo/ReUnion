@@ -1,12 +1,16 @@
 #!/bin/sh
-# Builds reunion_mm_i386.so in a Debian trixie container (the base of the GAMERZ.ba CS 1.6 image) into .out/.
-# Usage: ./build-linux.sh   (needs Docker; on an ARM host the amd64 image runs under emulation)
+# Builds reunion_mm_i386.so in a Debian trixie i386 container (the platform of the GAMERZ.ba CS 1.6 image)
+# into .out/. The container image is tools/dev.Dockerfile, the same as for the tests.
+# Usage: ./build-linux.sh   (needs Docker; REUNION_DEV_IMAGE overrides the image tag)
 set -e
 cd "$(dirname "$0")"
+IMAGE=${REUNION_DEV_IMAGE:-reunion-dev:trixie-386}
+if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
+	docker build --platform linux/386 -t "$IMAGE" -f tools/dev.Dockerfile tools
+fi
 mkdir -p .out
-docker run --rm --platform linux/amd64 -v "$PWD":/src -w /src debian:trixie-slim sh -c '
-  apt-get -qq update >/dev/null
-  apt-get -qq install -y --no-install-recommends gcc-multilib g++-multilib cmake make git ca-certificates >/dev/null
+docker run --rm --platform linux/386 -v "$PWD":/src -w /src "$IMAGE" sh -c '
+  set -e
   git config --global --add safe.directory /src
   rm -rf /tmp/b && mkdir /tmp/b && cd /tmp/b && cmake /src >/dev/null && make -j"$(nproc)"
   cp /tmp/b/reunion/reunion_mm_i386.so /src/.out/'

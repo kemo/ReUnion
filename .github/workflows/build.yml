@@ -19,6 +19,8 @@ jobs:
     runs-on: windows-2025
 
     env:
+      # a fork has no signing secrets: the signing steps then skip
+      HAS_SIGNING_KEY: ${{ secrets.KEY_PFX_B64 != '' }}
       solution: 'msvc/reunion.sln'
       buildPlatform: 'Win32'
       buildRelease: 'Release'
@@ -115,7 +117,7 @@ jobs:
         shell: "pwsh"
 
       - name: Import PFX and sign
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && env.HAS_SIGNING_KEY == 'true'
         env:
           KEY_PFX_PASS: ${{ secrets.KEY_PFX_PASS }}
         # https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-Readme.md
@@ -137,6 +139,8 @@ jobs:
     name: 'Linux'
     runs-on: ubuntu-24.04
     container: debian:11-slim
+    env:
+      HAS_GPG_KEY: ${{ secrets.KEY_ASC != '' }}
     outputs:
       app-version: ${{ steps.app-version.outputs.version }}
 
@@ -215,7 +219,7 @@ jobs:
           #export for global use
           echo "GPG_LINUX_FINGERPRINT=$GPG_LINUX_FINGERPRINT" >> $GITHUB_ENV
         shell: bash
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && env.HAS_GPG_KEY == 'true'
 
       - name: Build using GCC Compiler
         run: |
