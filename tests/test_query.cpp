@@ -334,3 +334,49 @@ TEST(many_bans_expire)
 	fake::packet(pkt("\x01\x00\x00\x00\x02\x00\x00\x00game", 12), fake::adr("100.64.5.220"), &passed);
 	CHECK(passed);
 }
+
+TEST(flood_with_the_address_of_a_player_does_not_ban_the_player)
+{
+	server();
+	// "Player" in slot 0 plays from 198.51.100.7; a spoofed flood uses that address
+	fake::clients[0].chan.adr = CLIENT;
+	for (int i = 0; i < 200; i++)
+		fake::packet(REQ_INFO, CLIENT);
+	fake::frame(0.3);
+
+	bool passed = false;
+	CHECK(fake::packet(pkt("\x01\x00\x00\x00\x02\x00\x00\x00game", 12), CLIENT, &passed));
+	CHECK(passed);
+	CHECK(fake::console.empty());
+
+	// the flood is still limited: 2 answers in the window
+	fake::sent.clear();
+	for (int i = 0; i < 50; i++)
+		fake::packet(REQ_INFO, CLIENT);
+	CHECK_EQ(fake::sent.size(), (size_t)2);
+}
+
+TEST(flood_from_loopback_does_not_ban_loopback)
+{
+	server();
+	const netadr_t relay = fake::adr("127.0.0.1", 40000);
+	for (int i = 0; i < 200; i++)
+		fake::packet(REQ_INFO, relay);
+	fake::frame(0.3);
+
+	bool passed = false;
+	fake::packet(pkt("\x01\x00\x00\x00\x02\x00\x00\x00game", 12), fake::adr("127.0.0.1", 40001), &passed);
+	CHECK(passed);
+	CHECK(fake::console.empty());
+}
+
+TEST(flood_from_the_address_of_a_bot_is_banned)
+{
+	server();
+	// slot 5 is a bot; its address is no player address
+	fake::clients[5].chan.adr = fake::adr("203.0.113.66");
+	for (int i = 0; i < 200; i++)
+		fake::packet(REQ_INFO, fake::adr("203.0.113.66"));
+	fake::frame(0.3);
+	CHECK(!fake::console.empty());
+}

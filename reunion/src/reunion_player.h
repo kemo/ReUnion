@@ -68,5 +68,6 @@ extern CReunionPlayer* GetReunionPlayerByUserIdPtr(USERID_t* pUserId);
 extern CReunionPlayer* GetReunionPlayerByClientPtr(IGameClient* cl);
 extern CReunionPlayer* GetReunionPlayerBySteamdId(uint64 steamIDUser);
 extern size_t Reunion_GetConnectedPlayersCount();
+extern bool Reunion_IsClientAddress(uint32 ip);	// a connected player (not a bot) uses this address
 extern bool Reunion_IsSteamIdInUse(CReunionPlayer* player);
 extern void Reunion_RemoveDuplicateSteamIds(CReunionPlayer* player);

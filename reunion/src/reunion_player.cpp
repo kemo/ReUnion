@@ -282,6 +282,17 @@ void CReunionPlayer::kick(const char* reason) const
 	g_engfuncs.pfnServerExecute();
 }
 
+bool Reunion_IsClientAddress(uint32 ip)
+{
+	for (int i = 0; i < g_ServerInfo->getMaxPlayers(); i++) {
+		IGameClient* cl = g_Players[i]->getClient();
+		if (cl->IsConnected() && !cl->IsFakeClient() && *(uint32 *)cl->GetNetChan()->GetRemoteAdr()->ip == ip)
+			return true;
+	}
+
+	return false;
+}
+
 size_t Reunion_GetConnectedPlayersCount() {
 	size_t count = 0;
 

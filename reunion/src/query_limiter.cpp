@@ -92,7 +92,11 @@ void CQueryLimiter::checkRates(float currentTime, float delta, CQueryBanlist& ba
 			// ban sender if query rate exceeds limit
 			if (bantime != 0 && pps > g_ReunionConfig->getQueriesBanLevel())
 			{
-				banlist.addBan(m_lastQueries[i].ip, bantime, pps);
+				// A query needs no handshake, so anyone can send it with a forged source. The ban also drops
+				// game packets: never ban a connected player or loopback (the relay of the browser door).
+				uint32 ip = m_lastQueries[i].ip;
+				if ((ntohl(ip) >> 24) != 127 && !Reunion_IsClientAddress(ip))
+					banlist.addBan(ip, bantime, pps);
 				m_lastQueries[i].rate = 0;
 				continue;
 			}
