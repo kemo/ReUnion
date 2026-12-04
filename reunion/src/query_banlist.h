@@ -1,12 +1,9 @@
 #pragma once
 
-struct ban_t
-{
-	uint32_t ip;
-	uint32_t end;
-	int pps;
-};
+#include <unordered_map>
 
+// Addresses banned by the query limiter or by reu_ban. isBanned runs for every incoming packet, so the
+// list is a hash map: a flood from spoofed sources can ban thousands of addresses.
 class CQueryBanlist
 {
 public:
@@ -18,5 +15,13 @@ public:
 	void print();
 
 private:
-	std::vector<ban_t> m_bans;
+	struct ban_t
+	{
+		uint32_t end;
+		int pps;
+	};
+
+	void add(uint32_t ip, uint32_t time, int pps);
+
+	std::unordered_map<uint32_t, ban_t> m_bans;
 };

@@ -291,3 +291,46 @@ TEST(short_command_packets_are_read_within_their_length)
 	CHECK(passed);
 	CHECK_EQ(takeSent(), std::string());
 }
+
+TEST(ban_list_keeps_one_entry_per_address)
+{
+	server();
+	fake::command({ "reu_ban", "203.0.113.9", "5" });
+	fake::command({ "reu_ban", "203.0.113.9", "1" });
+	fake::command({ "reu_ban", "198.51.100.200", "2" });
+
+	// one line per address, sorted, and the later end of the two bans
+	fake::console.clear();
+	fake::command({ "reu_bans" });
+	CHECK_EQ(fake::console.size(), (size_t)3);
+	CHECK_EQ(fake::console.size() > 2 ? fake::console[1] + fake::console[2] : std::string(),
+		std::string("198.51.100.200  \t0       \t2:00\n203.0.113.9     \t0       \t5:00\n"));
+
+	// one unban lifts the ban (two list entries needed two unbans)
+	fake::command({ "reu_unban", "203.0.113.9" });
+	fake::packet(REQ_INFO, fake::adr("203.0.113.9"));
+	CHECK_EQ(fake::sent.size(), (size_t)1);
+}
+
+TEST(many_bans_expire)
+{
+	server();
+	char ip[32];
+	for (int i = 0; i < 3000; i++) {
+		snprintf(ip, sizeof ip, "100.64.%d.%d", i >> 8, i & 255);
+		fake::command({ "reu_ban", ip, i < 1500 ? "1" : "2" });
+	}
+	bool passed;
+	fake::packet(pkt("\x01\x00\x00\x00\x02\x00\x00\x00game", 12), fake::adr("100.64.5.220"), &passed);
+	CHECK(!passed);
+
+	fake::frame(61.0);
+	fake::packet(pkt("\x01\x00\x00\x00\x02\x00\x00\x00game", 12), fake::adr("100.64.0.1"), &passed);
+	CHECK(passed);
+	fake::packet(pkt("\x01\x00\x00\x00\x02\x00\x00\x00game", 12), fake::adr("100.64.5.220"), &passed);
+	CHECK(!passed);
+
+	fake::frame(61.0);
+	fake::packet(pkt("\x01\x00\x00\x00\x02\x00\x00\x00game", 12), fake::adr("100.64.5.220"), &passed);
+	CHECK(passed);
+}

@@ -19,7 +19,7 @@ docker run --rm --platform linux/386 -v "$PWD":/src -w /src "$IMAGE" sh -c '
   /tmp/bench/bench_packets $0
   echo "== callgrind: instructions (Ir) of the measured loop"
   rm -f .bench/callgrind.*
-  valgrind --tool=callgrind --collect-atstart=no --callgrind-out-file=.bench/callgrind.out /tmp/bench/bench_packets $0 >/dev/null 2>&1
+  valgrind --tool=callgrind --instr-atstart=no --callgrind-out-file=.bench/callgrind.out /tmp/bench/bench_packets $0 >/dev/null 2>&1
   for f in .bench/callgrind.out.*; do
     name=$(grep -m1 "^desc: Trigger: Client Request: " $f | sed "s/.*Request: //")
     ir=$(grep -m1 "^summary:" $f | cut -d" " -f2)
