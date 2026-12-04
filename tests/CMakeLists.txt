@@ -1,5 +1,5 @@
-# Unit tests and fuzz targets. They link the plugin sources with a fake engine (fake_engine.cpp) instead
-# of ReHLDS. Run them with ./test-linux.sh and ./fuzz-linux.sh.
+# Unit tests, fuzz targets and the packet benchmark. They link the plugin sources with a fake engine
+# (fake_engine.cpp) instead of ReHLDS. Run them with ./test-linux.sh, ./fuzz-linux.sh and ./bench-linux.sh.
 cmake_minimum_required(VERSION 3.10)
 project(reunion_tests CXX)
 
@@ -87,4 +87,7 @@ else()
 	endforeach()
 	add_executable(fuzz_seeds fuzz/fuzz_seeds.cpp)
 	target_link_libraries(fuzz_seeds fake)
+
+	add_executable(bench_packets bench/bench_packets.cpp)
+	target_link_libraries(bench_packets fake)
 endif()

@@ -16,6 +16,8 @@ namespace fake {
 double time;
 int challenge;
 std::vector<Sent> sent;
+bool recordPackets = true;
+size_t sentCount;
 std::vector<std::string> rejects;
 std::vector<std::string> console;
 std::vector<std::string> logged;
@@ -200,6 +202,10 @@ qboolean FilterUser(USERID_t* id)
 
 void NetSendPacket(unsigned int length, void* data, const netadr_t& to)
 {
+	sentCount++;
+	if (!recordPackets)
+		return;
+
 	Sent s;
 	s.to = to;
 	s.data.assign((uint8_t *)data, (uint8_t *)data + length);
@@ -409,6 +415,7 @@ bool reset(const std::string& cfgText, int maxPlayers)
 
 	time = 1000.0;
 	challenge = 0x12345678;
+	recordPackets = true;
 	sent.clear();
 	rejects.clear();
 	console.clear();

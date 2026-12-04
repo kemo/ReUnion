@@ -31,3 +31,4 @@ publish
 **/reunion/dist/Readme.txt
 .out/
 .fuzz/
+.bench/

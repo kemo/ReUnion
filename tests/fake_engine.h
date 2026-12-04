@@ -69,7 +69,9 @@ struct Sent {
 // Engine state. A test reads and changes it directly.
 extern double time;								// GetRealTime
 extern int challenge;							// SV_GetChallenge answers it, CheckChallenge accepts only it
-extern std::vector<Sent> sent;					// NET_SendPacket
+extern std::vector<Sent> sent;					// NET_SendPacket, while recordPackets
+extern bool recordPackets;						// false: NET_SendPacket only counts (benchmark)
+extern size_t sentCount;						// NET_SendPacket calls
 extern std::vector<std::string> rejects;		// RejectConnection
 extern std::vector<std::string> console;		// pfnServerPrint
 extern std::vector<std::string> logged;			// pfnAlertMessage(at_logged), formatted like the engine does
