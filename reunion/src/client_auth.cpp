@@ -260,7 +260,6 @@ bool Reunion_FinishClientAuth(CReunionPlayer* reunionPlr, USERID_t* userid, clie
 	if (!ctx->authentificatedInSteam) {
 		uint64 steamUnauthenticatedIDUser = g_ISteamGameServer->CreateUnauthenticatedUserConnection().ConvertToUint64();
 		reunionPlr->setUnauthenticatedId(steamUnauthenticatedIDUser);
-		ctx->unauthenticatedConnection = true;
 	}
 
 	return true;
@@ -338,7 +337,6 @@ int SV_CheckKeyInfo_hook(IRehldsHook_SV_CheckKeyInfo* chain, netadr_t *adr, char
 #endif
 
 	g_CurrentAuthContext->protinfo = protinfo;
-	g_CurrentAuthContext->pAuthProto = pAuthProtocol;
 
 	int authProto = atoi(g_engfuncs.pfnInfoKeyValue(protinfo, "prot"));
 	if (authProto <= 0 || authProto > 4) {

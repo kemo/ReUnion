@@ -11,7 +11,6 @@ public:
 	void setStorageId(USERID_t* userid);
 	void setRawAuthData(auth_key_kind kk, void* data, size_t len);
 	void setGamerz(bool gamerz);
-	bool isGamerz() const;
 	void setConnectionTime(double time);
 	void setUnauthenticatedId(uint64 steamId);
 	void authenticated(int proto, client_id_kind idkind, client_auth_kind authkind, USERID_t* steamid);

@@ -199,24 +199,6 @@ void util_execute_cmd(const char* fmt, ...)
 	g_engfuncs.pfnServerExecute();
 }
 
-void util_debug_log(const char* fmt, ...)
-{
-	va_list	argptr;
-	char buf[4096];
-	va_start(argptr, fmt);
-	vsnprintf(buf, ARRAYSIZE(buf) - 1, fmt, argptr);
-	buf[ARRAYSIZE(buf) - 1] = 0;
-	va_end(argptr);
-
-	FILE* fp = fopen("reunion_debug.log", "a");
-
-	if (fp)
-	{
-		fprintf(fp, "%f: %s", g_RehldsFuncs->GetRealTime(), buf);
-		fclose(fp);
-	}
-}
-
 // An auth key in a log line: its first 2 chars and its length. The full key (HDD serial, volume id) is
 // the login of the player: anyone who reads it can make a ticket with the same id.
 const char* util_mask_key(const char* key, size_t len)
@@ -248,22 +230,6 @@ const char* util_adr_to_string(const byte *ip, uint16 port)
 	static char buf[32];
 	snprintf(buf, sizeof buf, port ? "%u.%u.%u.%u:%u" : "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3], port);
 	return buf;
-}
-
-void util_client_printf(IGameClient* client, const char *fmt, ...)
-{
-	char string[1024];
-
-	va_list va;
-	va_start(va, fmt);
-	vsnprintf(string, sizeof string, fmt, va);
-	va_end(va);
-
-	string[sizeof string - 1] = '\0';
-
-	auto buf = client->GetNetChan()->GetMessageBuf();
-	g_RehldsFuncs->MSG_WriteByte(buf, svc_print);
-	g_RehldsFuncs->MSG_WriteString(buf, string);
 }
 
 static void util_oob_print(const netadr_t& adr, char* format, ...)

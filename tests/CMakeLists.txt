@@ -16,7 +16,7 @@ set(PLUGIN_SRCS
 	${SRC}/client_auth.cpp ${SRC}/dllapi.cpp ${SRC}/engine_api.cpp ${SRC}/h_export.cpp ${SRC}/meta_api.cpp
 	${SRC}/murmur3.cpp ${SRC}/query_banlist.cpp ${SRC}/query_bugfix.cpp ${SRC}/query_limiter.cpp
 	${SRC}/reunion_api.cpp ${SRC}/reunion_authorizers.cpp ${SRC}/reunion_cfg.cpp ${SRC}/reunion_player.cpp
-	${SRC}/reunion_rehlds_api.cpp ${SRC}/reunion_utils.cpp ${SRC}/Rijndael.cpp ${SRC}/RijndaelChanged.cpp
+	${SRC}/reunion_rehlds_api.cpp ${SRC}/reunion_utils.cpp ${SRC}/Rijndael.cpp
 	${SRC}/sdk_util.cpp ${SRC}/server_info.cpp ${SRC}/sha2.cpp ${SRC}/Sizebuf.cpp
 )
 

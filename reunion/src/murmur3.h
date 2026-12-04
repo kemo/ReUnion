@@ -11,8 +11,4 @@
 
 void MurmurHash3_x86_32 (const void *key, int len, uint32 seed, void *out);
 
-void MurmurHash3_x86_128(const void *key, const int len, uint32 seed, void *out);
-
-void MurmurHash3_x64_128(const void *key, const int len, const uint32 seed, void *out);
-
 //-----------------------------------------------------------------------------

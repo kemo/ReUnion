@@ -35,10 +35,6 @@ void CReunionPlayer::setGamerz(bool gamerz) {
 	m_gamerz = gamerz;
 }
 
-bool CReunionPlayer::isGamerz() const {
-	return m_gamerz;
-}
-
 void CReunionPlayer::setStorageId(USERID_t* userid) {
 	memcpy(&m_StorageSteamId, userid, sizeof(m_StorageSteamId));
 }
