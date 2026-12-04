@@ -80,6 +80,7 @@ DLL_FUNCTIONS g_gameDll;
 gamedll_funcs_t g_gameDllFuncs = { &g_gameDll, nullptr };
 std::string g_pluginPath;
 std::map<std::string, cvar_t*> g_cvars;
+std::map<std::string, std::string> g_cvarStrings;	// the string of each cvar; no strdup per change
 cvar_t* g_cvarList;
 std::map<std::string, void (*)()> g_serverCommands;
 std::vector<std::string> g_argv;
@@ -171,7 +172,14 @@ const char* CVarGetString(const char* name)
 	return v ? v->string : "";
 }
 
-void CvarDirectSet(cvar_t* var, const char* value) { var->string = strdup(value); }
+void setString(cvar_t* var, const char* value)
+{
+	std::string& s = g_cvarStrings[var->name];
+	s = value;
+	var->string = (char *)s.c_str();
+}
+
+void CvarDirectSet(cvar_t* var, const char* value) { setString(var, value); }
 void GetGameDir(char* dir) { strcpy(dir, "cstrike"); }
 int GetPlayerUserId(edict_t* e) { return int(e - edicts) + 100; }
 void ServerCommand(const char* cmd) { commands.push_back(cmd); }
@@ -255,8 +263,8 @@ void addEngineCvar(const char* name, const char* value, int flags)
 {
 	cvar_t* v = new cvar_t();
 	v->name = strdup(name);
-	v->string = strdup(value);
 	v->flags = flags;
+	setString(v, value);
 	RegisterCvar(v);
 }
 
@@ -269,7 +277,7 @@ void setCvar(const char* name, const char* value, int flags)
 		addEngineCvar(name, value, flags);
 		return;
 	}
-	v->string = strdup(value);
+	setString(v, value);
 }
 
 void boot()
