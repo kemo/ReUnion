@@ -15,7 +15,7 @@ if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
 fi
 mkdir -p .fuzz
 docker run --rm --platform "linux/$ARCH" -v "$PWD":/src -w /src \
-  -e ASAN_OPTIONS=detect_leaks=0 -e UBSAN_OPTIONS=print_stacktrace=1 "$IMAGE" sh -c '
+  -e ASAN_OPTIONS=detect_leaks=1 -e UBSAN_OPTIONS=print_stacktrace=1 "$IMAGE" sh -c '
   set -e
   git config --global --add safe.directory /src
   CXX=clang++ cmake -S tests -B /tmp/fuzz -DFUZZ=ON >/dev/null
