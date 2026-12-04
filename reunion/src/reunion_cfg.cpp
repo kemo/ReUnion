@@ -14,16 +14,10 @@ bool Reunion_Cfg_LoadDefault()
 	if (!cfg)
 		return false;
 
-	if (!cfg->load(fl)) {
+	// on failure the old config stays; free the new one and its lines
+	if (!cfg->load(fl) || !cfg->parseCfgParam() || !cfg->parseCfgSection("QueryLimiterExceptIP", &CReunionConfig::parseExceptIP)) {
+		cfg->flushCfg();
 		delete cfg;
-		return false;
-	}
-
-	if (!cfg->parseCfgParam()) {
-		return false;
-	}
-
-	if (!cfg->parseCfgSection("QueryLimiterExceptIP", &CReunionConfig::parseExceptIP)) {
 		return false;
 	}
 
