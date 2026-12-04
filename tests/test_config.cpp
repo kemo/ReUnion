@@ -138,3 +138,15 @@ TEST(config_ipv4_parse)
 	CHECK_EQ((int)g_ReunionConfig->ipv4_parse("127.0.0.", &ip), (int)ERROR_IPV4_NOT_ENOUGH_INPUT);
 	CHECK_EQ((int)g_ReunionConfig->ipv4_parse("127.0", &ip), (int)ERROR_IPV4_NOT_ENOUGH_INPUT);
 }
+
+TEST(config_other_section_before_the_except_ip_section)
+{
+	// the end line of [Other] has no name; the section search passed it to strcasecmp (found by fuzz_config)
+	std::string cfg = "[Other]\nsomething\n\n" + fake::liveConfig();
+	cfg.replace(cfg.find("[QueryLimiterExceptIP]\n"), 23, "[QueryLimiterExceptIP]\n198.51.100.7\n");
+	CHECK(fake::reset(cfg));
+	fake::frame(0.0);
+	for (int i = 0; i < 10; i++)
+		fake::packet(std::string("\xFF\xFF\xFF\xFFTSource Engine Query\0", 25), fake::adr("198.51.100.7"));
+	CHECK_EQ(fake::sent.size(), (size_t)10);
+}
