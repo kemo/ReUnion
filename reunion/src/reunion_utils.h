@@ -3,6 +3,7 @@
 extern cvar_t* pcv_mp_logecho;
 
 extern void LCPrintf(bool critical, const char *fmt, ...);
+extern bool LCWillPrint(bool critical);	// LCPrintf writes the line: build costly arguments only then
 
 extern bool Reunion_Utils_Init();
 extern void Reunion_Api_Init();

@@ -35,6 +35,11 @@ void LCPrintf(bool critical, const char *fmt, ...)
 		ALERT(at_logged, "%s", logstring);	// the engine reads its argument as a format
 }
 
+bool LCWillPrint(bool critical)
+{
+	return critical || g_ReunionConfig->hasLogMode(rl_console) || g_ReunionConfig->hasLogMode(rl_logfile);
+}
+
 bool Reunion_Utils_Init() {
 	g_engfuncs.pfnCvar_RegisterVariable(&cv_reu_version);
 

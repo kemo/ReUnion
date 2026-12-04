@@ -82,13 +82,16 @@ void RevEmuFinishAuthorization(authdata_t* authdata, const char* authStr, size_t
 		else
 			authdata->authKeyLen = min(strlen(authStr), authKeyMaxLen);
 
-		LCPrintf(false, "RevEmu raw auth string: '%s' (HDDSN)%s\n", util_mask_key(authStr, strlen(authStr)),
-			IsValidHddsnNumber(authStr, authdata->authKeyLen) ? "" : " (INVALID)"
-		);
+		if (LCWillPrint(false)) {
+			LCPrintf(false, "RevEmu raw auth string: '%s' (HDDSN)%s\n", util_mask_key(authStr, strlen(authStr)),
+				IsValidHddsnNumber(authStr, authdata->authKeyLen) ? "" : " (INVALID)"
+			);
+		}
 	}
 	else {
 		authdata->authKeyKind = AK_VOLUMEID;
-		LCPrintf(false, "RevEmu raw auth string: '%s' (VolumeID)\n", util_mask_key(authStr, strlen(authStr)));
+		if (LCWillPrint(false))
+			LCPrintf(false, "RevEmu raw auth string: '%s' (VolumeID)\n", util_mask_key(authStr, strlen(authStr)));
 
 		if (g_ReunionConfig->getAuthVersion() >= av_reunion2018) {
 			volumeId = strtoul(authStr, nullptr, 10) & 0x7FFFFFFF;
@@ -107,10 +110,10 @@ void RevEmuFinishAuthorization(authdata_t* authdata, const char* authStr, size_t
 
 		authdata->steamId = revHash(authdata->authKey) << 1;
 
-		if (authStr == (char *)&volumeId)
-			LCPrintf(false, "RevEmu auth key: '%s' steamid: %u\n", util_mask_key(volumeId), authdata->steamId);
-		else
-			LCPrintf(false, "RevEmu auth key: '%s' steamid: %u\n", util_mask_key(authStr, authdata->authKeyLen), authdata->steamId);
+		if (LCWillPrint(false)) {
+			const char* key = (authStr == (char *)&volumeId) ? util_mask_key(volumeId) : util_mask_key(authStr, authdata->authKeyLen);
+			LCPrintf(false, "RevEmu auth key: '%s' steamid: %u\n", key, authdata->steamId);
+		}
 	}
 	else {
 		authdata->steamId = STEAM_ID_PENDING;
@@ -359,7 +362,8 @@ client_auth_kind COldRevEmuAuthorizer::authorize(authdata_t* authdata)
 	}
 
 	uint32_t volumeId = rawVolumeId & 0x7FFFFFFF;
-	LCPrintf(false, "OldRevEmu VolumeID: %s\n", util_mask_key(volumeId));
+	if (LCWillPrint(false))
+		LCPrintf(false, "OldRevEmu VolumeID: %s\n", util_mask_key(volumeId));
 
 	authdata->idtype = AUTH_IDTYPE_LOCAL;
 
@@ -398,7 +402,8 @@ client_auth_kind CSteamEmuAuthorizer::authorize(authdata_t* authdata)
 
 	uint32_t accId = ticket[21];
 	uint32_t volumeId = (ticket[21] ^ g_SteamEmuHashKey) & 0x7FFFFFFF;
-	LCPrintf(false, "SteamEmu VolumeID: %s\n", util_mask_key(volumeId));
+	if (LCWillPrint(false))
+		LCPrintf(false, "SteamEmu VolumeID: %s\n", util_mask_key(volumeId));
 
 	authdata->idtype = AUTH_IDTYPE_LOCAL;
 
