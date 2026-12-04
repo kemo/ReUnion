@@ -150,3 +150,25 @@ TEST(config_other_section_before_the_except_ip_section)
 		fake::packet(std::string("\xFF\xFF\xFF\xFFTSource Engine Query\0", 25), fake::adr("198.51.100.7"));
 	CHECK_EQ(fake::sent.size(), (size_t)10);
 }
+
+TEST(config_ip_options)
+{
+	CHECK(fake::reset(fake::liveConfig("HLTVExcept_IP = 10.0.0.5\n")));
+	CHECK_EQ(g_ReunionConfig->getHLTVExceptIP(), (uint32)inet_addr("10.0.0.5"));
+	CHECK_EQ(g_ReunionConfig->getGamerzTrustedIP(), (uint32)0);		// "GamerzTrusted_IP =" in the live config
+
+	// an invalid value keeps the old value and logs a line
+	CHECK(fake::reset(fake::liveConfig("GamerzTrusted_IP = 203.0.113.5\nGamerzTrusted_IP = relay.local\n")));
+	CHECK_EQ(g_ReunionConfig->getGamerzTrustedIP(), (uint32)inet_addr("203.0.113.5"));
+	CHECK(consoleHas("Invalid GamerzTrusted_IP value 'relay.local'"));
+}
+
+TEST(config_long_except_ip_line_ends)
+{
+	// 300 zeros: an 8-bit index wrapped to 0 and the parser looped for ever
+	std::string cfg = fake::liveConfig();
+	cfg.replace(cfg.find("[QueryLimiterExceptIP]\n"), 23, "[QueryLimiterExceptIP]\n" + std::string(300, '0') + "\n");
+	CHECK(fake::reset(cfg));
+	ipv4_t ip;
+	CHECK_EQ((int)g_ReunionConfig->ipv4_parse(std::string(300, '0').c_str(), &ip), (int)ERROR_IPV4_NOT_ENOUGH_INPUT);
+}

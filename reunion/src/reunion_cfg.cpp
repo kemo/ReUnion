@@ -211,6 +211,20 @@ bool CReunionConfig::parseCfgSection(const char* section, bool (CReunionConfig::
 	return true;
 }
 
+// An empty value is 0 (no address). inet_addr() gave INADDR_NONE (255.255.255.255) for it.
+static bool parseOptionalIP(const char* param, const char* value, uint32& field)
+{
+	in_addr addr;
+	if (!value[0]) {
+		field = 0;
+		return true;
+	}
+	if (!inet_aton(value, &addr))
+		return false;
+	field = addr.s_addr;
+	return true;
+}
+
 bool CReunionConfig::parseCfgParam()
 {
 #define REU_CFG_PARSE_IDKIND(paramName, authkind) \
@@ -241,7 +255,8 @@ bool CReunionConfig::parseCfgParam()
 
 #define REU_CFG_PARSE_IP(paramName, field) \
 	if (!strcasecmp(paramName, param)) { \
-		field = inet_addr(value); \
+		if (!parseOptionalIP(param, value, field)) \
+			LCPrintf(true, "Invalid %s value '%s'\n", param, value); \
 		continue; \
 	}
 
@@ -376,7 +391,8 @@ FILE* CReunionConfig::open(const char* fname)
 ipv4_error CReunionConfig::ipv4_parse(const char* stringaddr, ipv4_t *result)
 {
 	bool at_least_one_symbol = false;
-	uint8_t  symbol, string_index = 0, result_index = 0;
+	uint8_t  symbol, result_index = 0;
+	uint32_t string_index = 0;	// 8 bits wrapped at 256 chars, and a line of zeros never ended the loop
 	uint16_t data = 0;
 	uint32_t string_length = Q_strlen(stringaddr);
 

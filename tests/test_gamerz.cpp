@@ -100,3 +100,11 @@ TEST(gamerz_and_remote_ids_share_the_numeric_id)
 	CHECK_EQ(door.userid.m_SteamID, remote.userid.m_SteamID);
 	CHECK(door.id != remote.id);
 }
+
+TEST(gamerz_empty_trusted_ip_trusts_no_address)
+{
+	// "GamerzTrusted_IP =" was INADDR_NONE, so 255.255.255.255 matched it
+	fake::reset(fake::liveConfig());
+	CHECK_EQ(idFrom(tickets::revEmu2013(KEY), "255.255.255.255").substr(0, 8), std::string("STEAM_2:"));
+	CHECK_EQ(idFrom(tickets::revEmu2013(KEY), "0.0.0.0").substr(0, 8), std::string("STEAM_2:"));
+}
