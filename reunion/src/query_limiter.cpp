@@ -73,11 +73,6 @@ bool CQueryLimiter::allowForExcept(uint32_t ip, uint16_t port) const
 
 }
 
-bool CQueryLimiter::isUnderFlood() const
-{
-	return m_uniqueQueries >= MAX_STORED_QUERIES;
-}
-
 void CQueryLimiter::checkRates(float currentTime, float delta, CQueryBanlist& banlist)
 {
 	for (size_t i = 0; i < MAX_STORED_QUERIES; i++)
@@ -133,28 +128,8 @@ void CQueryLimiter::checkRates(float currentTime, float delta, CQueryBanlist& ba
 		m_uniqueQueries = max(MAX_STORED_QUERIES * 3/4, m_uniqueQueries - MAX_STORED_QUERIES);
 }
 
-void CQueryLimiter::incomingPacket(size_t bytes)
-{
-	m_totalIncomingSize += bytes;
-	m_totalPackets++;
-}
-
-void CQueryLimiter::incomingQuery()
-{
-	m_totalQueries++;
-}
-
 void CQueryLimiter::checkForGlobalRateLimit()
 {
 	m_useGlobalRateLimit = m_uniqueQueries > MAX_UNIQUE_QUERIES_FILTER || m_totalQueries > MAX_TOTAL_QUERIES_FILTER;
 }
 
-bool CQueryLimiter::getUseGlobalRateLimit() const
-{
-	return m_useGlobalRateLimit;
-}
-
-bool CQueryLimiter::allowGlobalQuery() const
-{
-	return m_totalQueries < MAX_STORED_QUERIES;
-}

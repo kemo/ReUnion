@@ -57,7 +57,7 @@ public:
 	void startFrame();
 	edict_t* getEdict(size_t index) const;
 
-	bool isAddressBanned(const netadr_t& from) const;
+	bool isAddressBanned(const netadr_t& from) const { return m_queryBanList.isBanned(*(uint32 *)from.ip); }
 	void banAddress(const char* addr, uint32_t time);
 	void unbanAddress(const char* addr);
 	void printBans();

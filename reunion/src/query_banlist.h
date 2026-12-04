@@ -10,7 +10,7 @@ public:
 	void addBan(uint32_t ip, uint32_t time, int pps);
 	void addBan(uint32_t ip, uint32_t time);
 	bool removeBan(uint32_t ip);
-	bool isBanned(uint32_t ip) const;
+	bool isBanned(uint32_t ip) const { return !m_bans.empty() && m_bans.find(ip) != m_bans.end(); }	// every packet
 	void removeExpired(uint32_t realtime);
 	void print();
 

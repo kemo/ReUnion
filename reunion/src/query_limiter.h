@@ -24,15 +24,16 @@ public:
 
 	bool allowQuery(const netadr_t& adr, bool critical = false);
 	bool allowForExcept(uint32_t ip, uint16_t port) const;
-	bool isUnderFlood() const;
+	bool isUnderFlood() const { return m_uniqueQueries >= MAX_STORED_QUERIES; }
 
 	void checkRates(float currentTime, float delta, CQueryBanlist& banlist);
 
-	void incomingPacket(size_t bytes);
-	void incomingQuery();
+	// called for every packet: inline
+	void incomingPacket(size_t bytes) { m_totalIncomingSize += bytes; m_totalPackets++; }
+	void incomingQuery() { m_totalQueries++; }
 	void checkForGlobalRateLimit();
-	bool getUseGlobalRateLimit() const;
-	bool allowGlobalQuery() const;
+	bool getUseGlobalRateLimit() const { return m_useGlobalRateLimit; }
+	bool allowGlobalQuery() const { return m_totalQueries < MAX_STORED_QUERIES; }
 
 private:
 	struct last_query_t

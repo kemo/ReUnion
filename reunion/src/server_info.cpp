@@ -350,12 +350,15 @@ bool CServerInfo::handleQuery(IRehldsHook_PreprocessPacket* chain, uint8* data, 
 		return false;
 	}
 
-	CSizeBuf szbuf(data, len, len);
-
-	// Not connectionless
-	if (szbuf.ReadLong() != -1) {
+	// Not connectionless: a game packet. Most packets take this path, so no CSizeBuf for them.
+	int32 header;
+	memcpy(&header, data, sizeof header);
+	if (header != CONNECTIONLESS_HEADER) {
 		return chain->callNext(data, len, from);
 	}
+
+	CSizeBuf szbuf(data, len, len);
+	szbuf.ReadLong();
 
 	if (g_ReunionConfig->enableQueryLimiter()) {
 		m_queryLimiter.incomingQuery();
@@ -489,11 +492,6 @@ bool CServerInfo::handleQuery(IRehldsHook_PreprocessPacket* chain, uint8* data, 
 
 	// query not handled
 	return chain->callNext(data, len, from);
-}
-
-bool CServerInfo::isAddressBanned(const netadr_t& from) const
-{
-	return m_queryBanList.isBanned(*(uint32 *)from.ip);
 }
 
 void CServerInfo::banAddress(const char* addr, uint32_t time)

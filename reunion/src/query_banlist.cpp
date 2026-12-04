@@ -40,11 +40,6 @@ bool CQueryBanlist::removeBan(uint32_t ip)
 	return false;
 }
 
-bool CQueryBanlist::isBanned(uint32_t ip) const
-{
-	return !m_bans.empty() && m_bans.find(ip) != m_bans.end();
-}
-
 void CQueryBanlist::removeExpired(uint32_t realtime)
 {
 	for (auto it = m_bans.begin(); it != m_bans.end(); ) {
