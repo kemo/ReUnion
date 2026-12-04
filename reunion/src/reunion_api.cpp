@@ -128,16 +128,16 @@ dp_authkind_e CReunionApiImpl::GetClientAuthtype(int index)
 
 size_t CReunionApiImpl::GetClientAuthdata(int index, void *data, int maxlen)
 {
-	if (!IsValidIndex(index)) return 0;
+	if (!IsValidIndex(index) || maxlen <= 0) return 0;	// a negative maxlen was a huge size_t
 	return g_Players[index]->getRawAuthData(data, maxlen);
 }
 
 const char *CReunionApiImpl::GetClientAuthdataString(int index, char *data, int maxlen)
 {
-	if (!IsValidIndex(index)) return ""; // better nullptr?
+	if (!IsValidIndex(index) || maxlen <= 0) return ""; // snprintf took a negative maxlen as a huge size
 
 	auto* plr = g_Players[index];
-	char raw[MAX_AUTHKEY_LEN];
+	char raw[MAX_AUTHKEY_LEN] = {};
 	size_t rawlen;
 
 	rawlen = plr->getRawAuthData(raw, sizeof raw);
@@ -154,7 +154,7 @@ const char *CReunionApiImpl::GetClientAuthdataString(int index, char *data, int 
 	case CA_STEAM_EMU:
 	case CA_OLD_REVEMU:
 	case CA_AVSMP:
-		snprintf(data, maxlen, "%u", *(uint32 *)raw);
+		snprintf(data, maxlen, "%u", rawlen >= sizeof(uint32) ? *(uint32 *)raw : 0u);
 		break;
 
 	case CA_REVEMU:
@@ -165,8 +165,7 @@ const char *CReunionApiImpl::GetClientAuthdataString(int index, char *data, int 
 		break;
 
 	default:
-		if (maxlen != 0)
-			data[0] = '\0';
+		data[0] = '\0';
 		break;
 	}
 
@@ -175,6 +174,11 @@ const char *CReunionApiImpl::GetClientAuthdataString(int index, char *data, int 
 
 void CReunionApiImpl::GetLongAuthId(int index, unsigned char (&authId)[LONG_AUTHID_LEN])
 {
+	if (!IsValidIndex(index)) {	// read past g_Players before
+		memset(authId, 0, LONG_AUTHID_LEN);
+		return;
+	}
+
 	auto player = g_Players[index];
 
 	sha_byte raw[256];
@@ -196,9 +200,16 @@ void CReunionApiImpl::GetLongAuthId(int index, unsigned char (&authId)[LONG_AUTH
 	memcpy(authId, hSha.RawHash(shaLen), LONG_AUTHID_LEN);
 }
 
-reu_authkey_kind CReunionApiImpl::GetAuthKeyKind(int /*index*/)
+// It was a stub that gave UNKNOWN.
+static_assert(int(AK_STEAM) == int(REU_AK_STEAM) && int(AK_HDDSN) == int(REU_AK_HDDSN) && int(AK_OTHER) == int(REU_AK_OTHER),
+	"auth_key_kind and reu_authkey_kind must have the same values");
+
+reu_authkey_kind CReunionApiImpl::GetAuthKeyKind(int index)
 {
-	return REU_AK_UNKNOWN;
+	if (!IsValidIndex(index) || g_Players[index]->GetAuthKind() == CA_UNKNOWN)
+		return REU_AK_UNKNOWN;
+
+	return (reu_authkey_kind)g_Players[index]->GetAuthKeyKind();
 }
 
 USERID_t *CReunionApiImpl::GetSerializedId(int index) const {

@@ -80,7 +80,7 @@ if (FUZZ)
 	endforeach()
 else()
 	add_executable(reunion_tests test_main.cpp test_ids.cpp test_gamerz.cpp test_query.cpp test_config.cpp
-		test_tickets.cpp test_logging.cpp)
+		test_tickets.cpp test_logging.cpp test_api.cpp)
 	target_link_libraries(reunion_tests fake)
 
 	# replay_<target> FILE...: runs a fuzz input without libFuzzer, for example a crash on i386
