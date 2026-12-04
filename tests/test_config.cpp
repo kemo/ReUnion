@@ -172,3 +172,13 @@ TEST(config_long_except_ip_line_ends)
 	ipv4_t ip;
 	CHECK_EQ((int)g_ReunionConfig->ipv4_parse(std::string(300, '0').c_str(), &ip), (int)ERROR_IPV4_NOT_ENOUGH_INPUT);
 }
+
+TEST(config_loads_without_a_plugin_path)
+{
+	// Metamod gives NULL for an unknown plugin; strncpy(path, NULL) crashed
+	fake::nullPluginPath = true;
+	bool loaded = fake::reset(fake::liveConfig());
+	fake::nullPluginPath = false;
+	CHECK(!loaded);	// no reunion.cfg in ./cstrike or ./ of the test
+	CHECK(fake::reset(fake::liveConfig()));
+}

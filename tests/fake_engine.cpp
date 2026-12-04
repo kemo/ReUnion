@@ -27,6 +27,7 @@ std::vector<uint64> steamDisconnects;
 FakeClient clients[MAX_PLAYERS];
 edict_t edicts[MAX_PLAYERS + 1];
 IReunionApi* api;
+bool nullPluginPath;
 
 namespace {
 
@@ -229,7 +230,7 @@ void RegisterPluginApi(const char* name, void* impl) { if (!strcmp(name, "reunio
 void MSG_WriteByte(sizebuf_t* sb, int c) {}
 void MSG_WriteString(sizebuf_t* sb, const char* s) {}
 
-const char* GetPluginPath(plid_t) { return g_pluginPath.c_str(); }
+const char* GetPluginPath(plid_t) { return nullPluginPath ? nullptr : g_pluginPath.c_str(); }
 void LogError(plid_t, const char* fmt, ...) {}
 void GetHookTables(plid_t, enginefuncs_t** peng, DLL_FUNCTIONS** pdll, NEW_DLL_FUNCTIONS** pnewdll)
 {

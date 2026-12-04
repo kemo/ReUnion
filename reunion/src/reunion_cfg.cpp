@@ -358,8 +358,10 @@ bool CReunionConfig::parseCfgParam()
 
 FILE* CReunionConfig::open(const char* fname)
 {
-	char path[MAX_PATH];
-	strncpy(path, gpMetaUtilFuncs->pfnGetPluginPath(PLID), sizeof path - 1);
+	char path[MAX_PATH] = "";
+	const char* pluginPath = gpMetaUtilFuncs->pfnGetPluginPath(PLID);	// NULL when Metamod does not know the plugin
+	if (pluginPath)
+		strncpy(path, pluginPath, sizeof path - 1);
 	path[sizeof path - 1] = '\0';
 
 	char* s = strrchr(path, '/');

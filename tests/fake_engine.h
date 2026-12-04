@@ -81,6 +81,7 @@ extern std::vector<uint64> steamDisconnects;	// ISteamGameServer::SendUserDiscon
 extern FakeClient clients[MAX_PLAYERS];
 extern edict_t edicts[MAX_PLAYERS + 1];
 extern IReunionApi* api;
+extern bool nullPluginPath;						// pfnGetPluginPath gives NULL
 
 // Once per process: the engine tables and the plugin init (Reunion_Load without the engine lookup).
 void boot();
