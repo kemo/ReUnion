@@ -73,7 +73,7 @@ bool CQueryLimiter::allowForExcept(uint32_t ip, uint16_t port) const
 
 }
 
-void CQueryLimiter::checkRates(float currentTime, float delta, CQueryBanlist& banlist)
+void CQueryLimiter::checkRates(double currentTime, float delta, CQueryBanlist& banlist)
 {
 	for (size_t i = 0; i < MAX_STORED_QUERIES; i++)
 	{

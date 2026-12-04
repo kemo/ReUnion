@@ -380,3 +380,25 @@ TEST(flood_from_the_address_of_a_bot_is_banned)
 	fake::frame(0.3);
 	CHECK(!fake::console.empty());
 }
+
+TEST(flood_log_after_a_long_uptime)
+{
+	// 200 days: a float time has a step of 2 s there, so "3 s since the last line" was wrong
+	server();
+	fake::time = 200 * 86400.0 + 0.5;
+	fake::frame(0.0);
+	char ip[32];
+	int lines = 0;
+	for (int round = 0; round < 40; round++) {
+		for (int i = 0; i < 300; i++) {
+			snprintf(ip, sizeof ip, "10.7.%d.%d", round, i & 255);
+			fake::packet(REQ_INFO, fake::adr(ip));
+		}
+		fake::console.clear();
+		fake::frame(0.26);
+		for (auto& l : fake::console)
+			lines += l.find("Query flood blocking") != std::string::npos;
+	}
+	// 40 checks of 0.26 s = 10.4 s: one line each 3 s
+	CHECK_EQ(lines, 4);
+}

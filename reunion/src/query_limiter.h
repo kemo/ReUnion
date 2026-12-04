@@ -26,7 +26,7 @@ public:
 	bool allowForExcept(uint32_t ip, uint16_t port) const;
 	bool isUnderFlood() const { return m_uniqueQueries >= MAX_STORED_QUERIES; }
 
-	void checkRates(float currentTime, float delta, CQueryBanlist& banlist);
+	void checkRates(double currentTime, float delta, CQueryBanlist& banlist);
 
 	// called for every packet: inline
 	void incomingPacket(size_t bytes) { m_totalIncomingSize += bytes; m_totalPackets++; }
