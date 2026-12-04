@@ -17,7 +17,7 @@
 #    make
 #----------------------------------------
 
-cmake_minimum_required(VERSION 3.1)
+cmake_minimum_required(VERSION 3.10)
 project(reunion CXX)
 
 option(DEBUG "Build with debug information." OFF)
@@ -32,7 +32,7 @@ set(CMAKE_SHARED_LIBRARY_CXX_FLAGS "")
 set(COMPILE_FLAGS "-m32 -U_FORTIFY_SOURCE")
 set(LINK_FLAGS "-m32 -s")
 
-set(COMPILE_FLAGS "${COMPILE_FLAGS} -Wall -fno-exceptions -fno-builtin -Wno-unknown-pragmas -Wno-write-strings -fvisibility=hidden -fvisibility-inlines-hidden -fno-rtti")
+set(COMPILE_FLAGS "${COMPILE_FLAGS} -Wall -Wextra -fno-exceptions -fno-builtin -Wno-unknown-pragmas -Wno-write-strings -fvisibility=hidden -fvisibility-inlines-hidden -fno-rtti")
 
 # Remove noxref code and data
 set(COMPILE_FLAGS "${COMPILE_FLAGS} -ffunction-sections -fdata-sections")

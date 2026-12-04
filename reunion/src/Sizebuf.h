@@ -35,7 +35,7 @@ private:
 	}
 
 public:
-	CSizeBuf(const uint8* buf, unsigned int maxSize, unsigned int curSize = 0);
+	CSizeBuf(uint8* buf, unsigned int maxSize, unsigned int curSize = 0);
 
 	uint8* GetSpace(unsigned int len);
 	bool Write(const void *data, unsigned int length);

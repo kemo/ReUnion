@@ -61,9 +61,9 @@ bool CSizeBuf::WriteString(const char* s) {
 	return Write(s, strlen(s) + 1);
 }
 
-CSizeBuf::CSizeBuf(const uint8* buf, unsigned int maxSize, unsigned int curSize) {
+CSizeBuf::CSizeBuf(uint8* buf, unsigned int maxSize, unsigned int curSize) {
 	Clear();
-	m_Data = (uint8_t *)buf;
+	m_Data = buf;
 	m_MaxSize = maxSize;
 	m_CurSize = curSize;
 }

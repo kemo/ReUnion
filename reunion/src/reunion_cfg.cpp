@@ -30,7 +30,7 @@ bool Reunion_Cfg_LoadDefault()
 	return true;
 }
 
-bool CReunionConfig::parseExceptIP(const char *param, const char *value, int cline)
+bool CReunionConfig::parseExceptIP(const char *param, const char * /*value*/, int cline)
 {
 	ipv4_t ipv4;
 	ipv4_error err = ipv4_parse(param, &ipv4);
@@ -206,7 +206,7 @@ bool CReunionConfig::parseCfgSection(const char* section, bool (CReunionConfig::
 }
 
 // An empty value is 0 (no address). inet_addr() gave INADDR_NONE (255.255.255.255) for it.
-static bool parseOptionalIP(const char* param, const char* value, uint32& field)
+static bool parseOptionalIP(const char* value, uint32& field)
 {
 	in_addr addr;
 	if (!value[0]) {
@@ -249,7 +249,7 @@ bool CReunionConfig::parseCfgParam()
 
 #define REU_CFG_PARSE_IP(paramName, field) \
 	if (!strcasecmp(paramName, param)) { \
-		if (!parseOptionalIP(param, value, field)) \
+		if (!parseOptionalIP(value, field)) \
 			LCPrintf(true, "Invalid %s value '%s'\n", param, value); \
 		continue; \
 	}

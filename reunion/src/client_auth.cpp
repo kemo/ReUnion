@@ -210,6 +210,7 @@ bool Reunion_FinishClientAuth(CReunionPlayer* reunionPlr, USERID_t* userid, clie
 	// check for auth by ip
 	case CI_VALVE_BY_IP:
 		userid->idtype = AUTH_IDTYPE_VALVE;
+		// fall through - the same id by IP
 	case CI_STEAM_BY_IP:
 		userid->m_SteamID = SteamByIp(ctx->ipaddr);
 		break;
@@ -329,6 +330,7 @@ int SV_CheckProtocol_hook(IRehldsHook_SV_CheckProtocol* chain, netadr_t *adr, in
 // #2 Hook in SV_ConnectClient
 int SV_CheckKeyInfo_hook(IRehldsHook_SV_CheckKeyInfo* chain, netadr_t *adr, char *protinfo, short unsigned int *port, int *pAuthProtocol, char *pszRaw, char *cdkey)
 {
+	(void)chain;	// only the debug check calls it
 #ifndef NDEBUG
 	if (g_CurrentAuthContext == NULL) {
 		LCPrintf(true, "WARNING: %s is called outside auth context\n",__FUNCTION__);
@@ -359,6 +361,7 @@ int SV_CheckKeyInfo_hook(IRehldsHook_SV_CheckKeyInfo* chain, netadr_t *adr, char
 // #3 Hook in SV_ConnectClient
 int SV_FinishCertificateCheck_hook(IRehldsHook_SV_FinishCertificateCheck* chain, netadr_t *adr, int nAuthProtocol, char *szRawCertificate, char *userinfo)
 {
+	(void)chain, (void)adr, (void)nAuthProtocol, (void)szRawCertificate;	// the chain only in the debug check
 #ifndef NDEBUG
 	if (g_CurrentAuthContext == NULL) {
 		LCPrintf(true, "WARNING: %s is called outside auth context\n", __FUNCTION__);
@@ -421,7 +424,7 @@ void SV_SendServerinfo_hook(IRehldsHook_SV_SendServerinfo* chain, sizebuf_t *msg
 }
 
 // Used mostly in id bans stuff
-char *SV_GetIDString_hook(IRehldsHook_SV_GetIDString* chain, USERID_t *id)
+char *SV_GetIDString_hook(IRehldsHook_SV_GetIDString* /*chain*/, USERID_t *id)
 {
 	static char idstring[64];
 
@@ -528,7 +531,7 @@ uint64 Steam_GSGetSteamID()
 //	return g_ISteamGameServer->GetSteamID().ConvertToUint64();
 }
 
-uint64 Steam_GSGetSteamID_hook(IRehldsHook_Steam_GSGetSteamID* chain)
+uint64 Steam_GSGetSteamID_hook(IRehldsHook_Steam_GSGetSteamID* /*chain*/)
 {
 	return Steam_GSGetSteamID();
 }

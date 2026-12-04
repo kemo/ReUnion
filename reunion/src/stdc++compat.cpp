@@ -17,6 +17,7 @@ namespace std
 	// We shouldn't be throwing exceptions at all, but it sadly turns out we call STL (inline) functions that do.
 	void __throw_out_of_range_fmt(const char *fmt, ...)
 	{
+		(void)fmt;	// only the exceptions build formats it
 	#if __cpp_exceptions
 		va_list ap;
 		char buf[1024]; // That should be big enough.

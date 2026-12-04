@@ -196,7 +196,7 @@ void CReunionApiImpl::GetLongAuthId(int index, unsigned char (&authId)[LONG_AUTH
 	memcpy(authId, hSha.RawHash(shaLen), LONG_AUTHID_LEN);
 }
 
-reu_authkey_kind CReunionApiImpl::GetAuthKeyKind(int index)
+reu_authkey_kind CReunionApiImpl::GetAuthKeyKind(int /*index*/)
 {
 	return REU_AK_UNKNOWN;
 }

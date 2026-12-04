@@ -31,7 +31,7 @@
 
 #include "precompiled.h"
 
-void ServerActivate(edict_t *pEdictList, int edictCount, int clientMax)
+void ServerActivate(edict_t *pEdictList, int /*edictCount*/, int clientMax)
 {
 	g_ServerInfo->serverActivate(pEdictList, clientMax);
 	RETURN_META(MRES_IGNORED);
