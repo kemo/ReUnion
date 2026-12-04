@@ -26,6 +26,7 @@ private:
 	void add(uint32_t ip, uint32_t time, int pps);
 
 	std::map<uint32_t, ban_t> m_bans;
+	uint32_t m_firstEnd = UINT32_MAX;	// no ban ends before this time: removeExpired skips the walk
 
 	// A flood with forged sources can ban 64 addresses each check. Each ban line is critical (written in
 	// LoggingMode 0 too), so log a few per QUERY_FLOOD_LOG_INTERVAL and then a count.
