@@ -3,9 +3,9 @@
 void CQueryBanlist::add(uint32_t ip, uint32_t time, int pps)
 {
 	uint32_t end = (uint32_t)g_ServerInfo->getRealTime() + time * 60;
-	auto it = m_bans.find(ip);
+	auto it = m_bans.find(ntohl(ip));
 	if (it == m_bans.end()) {
-		m_bans[ip] = { end, pps };
+		m_bans[ntohl(ip)] = { end, pps };
 		return;
 	}
 
@@ -51,7 +51,7 @@ void CQueryBanlist::addBan(uint32_t ip, uint32_t time)
 
 bool CQueryBanlist::removeBan(uint32_t ip)
 {
-	if (m_bans.erase(ip)) {
+	if (m_bans.erase(ntohl(ip))) {
 		util_console_print("ReuBans: removed ban of %s\n", util_adr_to_string(ip));
 		return true;
 	}
@@ -72,16 +72,10 @@ void CQueryBanlist::removeExpired(uint32_t realtime)
 
 void CQueryBanlist::print()
 {
-	// sorted by address: the map has no order
-	std::vector<std::pair<uint32_t, ban_t>> bans(m_bans.begin(), m_bans.end());
-	std::sort(bans.begin(), bans.end(), [](const std::pair<uint32_t, ban_t>& a, const std::pair<uint32_t, ban_t>& b) {
-		return ntohl(a.first) < ntohl(b.first);
-	});
-
 	util_console_print("%-16s\t%-8s\tExpire time\n", "IP", "pps");
 
-	for (auto& b : bans) {
+	for (auto& b : m_bans) {
 		uint32_t exp = b.second.end - (uint32_t)g_ServerInfo->getRealTime();
-		util_console_print("%-16s\t%-8u\t%u:%.2u\n", util_adr_to_string(b.first), b.second.pps, exp / 60, exp % 60);
+		util_console_print("%-16s\t%-8u\t%u:%.2u\n", util_adr_to_string(htonl(b.first)), b.second.pps, exp / 60, exp % 60);
 	}
 }

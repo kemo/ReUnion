@@ -1,16 +1,17 @@
 #pragma once
 
-#include <unordered_map>
+#include <map>
 
-// Addresses banned by the query limiter or by reu_ban. isBanned runs for every incoming packet, so the
-// list is a hash map: a flood from spoofed sources can ban thousands of addresses.
+// Addresses banned by the query limiter or by reu_ban. isBanned runs for every incoming packet, and a flood
+// from spoofed sources can ban thousands of addresses: a map, keyed by the address in host order (the
+// order of reu_bans). Not std::unordered_map: it needs GLIBCXX_3.4.18, and HLDS can load an older libstdc++.
 class CQueryBanlist
 {
 public:
 	void addBan(uint32_t ip, uint32_t time, int pps);
 	void addBan(uint32_t ip, uint32_t time);
 	bool removeBan(uint32_t ip);
-	bool isBanned(uint32_t ip) const { return !m_bans.empty() && m_bans.find(ip) != m_bans.end(); }	// every packet
+	bool isBanned(uint32_t ip) const { return !m_bans.empty() && m_bans.find(ntohl(ip)) != m_bans.end(); }	// every packet
 	void removeExpired(uint32_t realtime);
 	void flushLog(double realtime);
 	void print();
@@ -24,7 +25,7 @@ private:
 
 	void add(uint32_t ip, uint32_t time, int pps);
 
-	std::unordered_map<uint32_t, ban_t> m_bans;
+	std::map<uint32_t, ban_t> m_bans;
 
 	// A flood with forged sources can ban 64 addresses each check. Each ban line is critical (written in
 	// LoggingMode 0 too), so log a few per QUERY_FLOOD_LOG_INTERVAL and then a count.
