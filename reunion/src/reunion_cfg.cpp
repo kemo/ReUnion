@@ -205,17 +205,20 @@ bool CReunionConfig::parseCfgSection(const char* section, bool (CReunionConfig::
 	return true;
 }
 
-// An empty value is 0 (no address). inet_addr() gave INADDR_NONE (255.255.255.255) for it.
+// An empty value is 0 (no address); inet_addr() gave INADDR_NONE (255.255.255.255) for it.
+// INADDR_NONE is also the error result, so only the literal broadcast address may give it.
 static bool parseOptionalIP(const char* value, uint32& field)
 {
-	in_addr addr;
 	if (!value[0]) {
 		field = 0;
 		return true;
 	}
-	if (!inet_aton(value, &addr))
+
+	uint32 addr = inet_addr(value);
+	if (addr == INADDR_NONE && strcmp(value, "255.255.255.255") != 0)
 		return false;
-	field = addr.s_addr;
+
+	field = addr;
 	return true;
 }
 
