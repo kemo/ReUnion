@@ -217,6 +217,22 @@ void util_debug_log(const char* fmt, ...)
 	}
 }
 
+// An auth key in a log line: its first 2 chars and its length. The full key (HDD serial, volume id) is
+// the login of the player: anyone who reads it can make a ticket with the same id.
+const char* util_mask_key(const char* key, size_t len)
+{
+	static char buf[32];
+	snprintf(buf, sizeof buf, "%.*s... (%u chars)", len < 2 ? 0 : 2, key, (unsigned)len);
+	return buf;
+}
+
+const char* util_mask_key(uint32 key)
+{
+	char digits[16];
+	snprintf(digits, sizeof digits, "%u", key);
+	return util_mask_key(digits, strlen(digits));
+}
+
 const char* util_netadr_to_string(const netadr_t& adr, bool without_port)
 {
 	return util_adr_to_string(adr.ip, without_port ? 0 : bswap(adr.port));

@@ -27,3 +27,5 @@ extern const char* util_adr_to_string(uint32 ip, uint16 port = 0);
 extern const char* util_adr_to_string(const byte *ip, uint16 port = 0);
 extern void util_client_printf(IGameClient* client, const char *fmt, ...);
 extern void util_connect_and_kick(const netadr_t& adr, const char* reason);
+extern const char* util_mask_key(const char* key, size_t len);
+extern const char* util_mask_key(uint32 key);
