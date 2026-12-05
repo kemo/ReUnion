@@ -29,3 +29,5 @@
 publish
 **/appversion.h
 **/reunion/dist/Readme.txt
+.bench/
+.fuzz/
